@@ -22,7 +22,7 @@
     "test:e2e:host": "node tests/e2e-host.mjs"
   },
   "engines": {
-    "node": ">=22.12"
+    "node": "22.x"
   },
   "dependencies": {
     "qrcode.react": "^4.2.0",

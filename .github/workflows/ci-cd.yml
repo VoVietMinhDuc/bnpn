@@ -234,7 +234,7 @@ jobs:
               exit 1
             fi
           done
-          for asset in /fonts/akina.otf /fonts/grandstander.ttf /brand/logo-white.png; do
+          for asset in /fonts/akina.woff2 /fonts/grandstander.woff2 /fonts/purenotes.woff2 /brand/logo-white.png; do
             code=$(curl -s -o /dev/null -w "%{http_code}" "$URL$asset")
             echo "$asset → HTTP $code"
             if [ "$code" != "200" ]; then

@@ -51,6 +51,7 @@ const envArgs = {
   PROFILE: arg("profile", "realistic"),
   CHAOS: arg("chaos", "0"),
   WRONG_RATE: arg("wrong-rate", "0.25"),
+  JOIN_WINDOW: arg("join-window", "3"),
 };
 
 console.log(`k6 → ${restUrl} · ${envArgs.PLAYERS} người · ${envArgs.PROFILE} · chaos ${envArgs.CHAOS}`);

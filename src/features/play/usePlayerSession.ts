@@ -52,7 +52,6 @@ export function usePlayerSession(): PlayerSession {
   const [content, setContent] = useState<GameContent | null>(null);
   const [solved, setSolved] = useState<Set<string>>(() => new Set());
   const [reconnecting, setReconnecting] = useState(false);
-  const [finishMs, setFinishMs] = useState<number | null>(null);
   const [lastJoin, setLastJoin] = useState<LastJoin | null>(readLastJoin);
   const [notice, setNotice] = useState<string | null>(null);
   const queue = useRef(createSerialQueue()).current;
@@ -63,7 +62,6 @@ export function usePlayerSession(): PlayerSession {
     setState(null);
     setContent(null);
     setSolved(new Set());
-    setFinishMs(null);
   }, []);
 
   /** Tài khoản không còn trên server (BTC xóa khỏi phòng, hoặc reset sau diễn tập) */
@@ -125,12 +123,10 @@ export function usePlayerSession(): PlayerSession {
     return () => ctrl.abort();
   }, [token, startedAt, content, removedByServer]);
 
-  // Thời gian về đích chính thức từ trạng thái server (sau F5)
-  useEffect(() => {
-    if (state?.player.finished_at && state.game.started_at) {
-      setFinishMs(Date.parse(state.player.finished_at) - Date.parse(state.game.started_at));
-    }
-  }, [state?.player.finished_at, state?.game.started_at]);
+  // Thời gian về đích: TÍNH THẲNG từ mốc server (finished_at - started_at), không dùng effect.
+  // (Trước đây một useEffect ghi đè giá trị chính xác từ server bằng giờ ước lượng của máy.)
+  const finishedAt = state?.player.finished_at ?? null;
+  const finishMs = finishedAt && startedAt ? Date.parse(finishedAt) - Date.parse(startedAt) : null;
 
   const join = useCallback<PlayerSession["join"]>(
     async (name, school, contact, roomCode) => {
@@ -178,13 +174,16 @@ export function usePlayerSession(): PlayerSession {
                     stage: r.stage,
                     correct_count: r.correct_count,
                     wrong_count: r.wrong_count,
-                    finished_at: r.finished ? new Date(serverClock.serverNow()).toISOString() : s.player.finished_at,
+                    // Mốc về đích CHÍNH XÁC theo server: started_at + finish_ms (server tính tới mili-giây)
+                    finished_at:
+                      r.finished && r.finish_ms !== null && s.game.started_at
+                        ? new Date(Date.parse(s.game.started_at) + r.finish_ms).toISOString()
+                        : s.player.finished_at,
                   },
                 }
               : s,
           );
           if (r.status === "correct") setSolved((prev) => new Set(prev).add(itemId));
-          if (r.finished && r.finish_ms !== null) setFinishMs(r.finish_ms);
           return { kind: r.status, stageCompleted: r.stage_completed, finished: r.finished };
         } catch {
           setReconnecting(false);

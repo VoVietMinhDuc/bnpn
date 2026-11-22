@@ -14,12 +14,14 @@ import { rpc, loadHostKey, loadAnswers, REST_URL } from "../loadtest/client.mjs"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = 5182;
-const BASE = `http://127.0.0.1:${PORT}`;
+// E2E_BASE_URL=https://… => test trang đã deploy (frontend thật + Supabase thật qua BNPN_REST_URL)
+const REMOTE = process.env.E2E_BASE_URL?.replace(/\/$/, "");
+const BASE = REMOTE || `http://127.0.0.1:${PORT}`;
 const KEY = loadHostKey();
 const ROOM = (await rpc("get_room_code", { p_key: KEY })).room_code ?? "";
 const A = loadAnswers();
 
-if (!REST_URL.includes("127.0.0.1") && !REST_URL.includes("localhost")) {
+if (!REST_URL.includes("127.0.0.1") && !REST_URL.includes("localhost") && process.env.E2E_ALLOW_REMOTE_RESET !== "1") {
   console.error("✗ Test này gọi reset_game — chỉ chạy trên DB cục bộ.");
   process.exit(1);
 }
@@ -34,12 +36,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const submit = (token, item, choice) => rpc("submit_answer", { p_token: token, p_item_id: item, p_choice: choice, p_request_id: randomUUID() });
 const status = async () => (await rpc("get_host_dashboard", { p_key: KEY, p_since_event: 0 })).game.status;
 
-const vite = spawn(process.execPath, [join(root, "node_modules", "vite", "bin", "vite.js"), "--port", String(PORT), "--strictPort", "--host", "127.0.0.1"], {
+const vite = REMOTE ? null : spawn(process.execPath, [join(root, "node_modules", "vite", "bin", "vite.js"), "--port", String(PORT), "--strictPort", "--host", "127.0.0.1"], {
   cwd: root,
   env: { ...process.env, VITE_REST_URL: REST_URL },
   stdio: "ignore",
 });
-for (let i = 0; i < 60; i++) {
+for (let i = 0; !REMOTE && i < 60; i++) {
   try {
     if ((await fetch(BASE)).ok) break;
   } catch {}
@@ -230,7 +232,7 @@ try {
   if (host) await host.screenshot({ path: join(root, "tests", "e2e-fail.png") }).catch(() => {});
 } finally {
   await browser.close();
-  vite.kill();
+  vite?.kill();
 }
 
 console.log(`\n${passed} đạt, ${failed} lỗi`);

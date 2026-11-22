@@ -16,11 +16,13 @@ import { rpc, loadHostKey, REST_URL } from "../loadtest/client.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = 5181;
-const BASE = `http://127.0.0.1:${PORT}`;
+// E2E_BASE_URL=https://… => test trang đã deploy (frontend thật + Supabase thật qua BNPN_REST_URL)
+const REMOTE = process.env.E2E_BASE_URL?.replace(/\/$/, "");
+const BASE = REMOTE || `http://127.0.0.1:${PORT}`;
 const KEY = loadHostKey();
 const ROOM = (await rpc("get_room_code", { p_key: KEY })).room_code ?? "";
 
-if (!REST_URL.includes("127.0.0.1") && !REST_URL.includes("localhost")) {
+if (!REST_URL.includes("127.0.0.1") && !REST_URL.includes("localhost") && process.env.E2E_ALLOW_REMOTE_RESET !== "1") {
   console.error("✗ Test này gọi reset_game — chỉ chạy trên DB cục bộ.");
   process.exit(1);
 }
@@ -39,12 +41,12 @@ const check = (name, ok, detail = "") => {
 };
 
 // ---------------------------------------------------------------------------
-const vite = spawn(process.execPath, [join(root, "node_modules", "vite", "bin", "vite.js"), "--port", String(PORT), "--strictPort", "--host", "127.0.0.1"], {
+const vite = REMOTE ? null : spawn(process.execPath, [join(root, "node_modules", "vite", "bin", "vite.js"), "--port", String(PORT), "--strictPort", "--host", "127.0.0.1"], {
   cwd: root,
   env: { ...process.env, VITE_REST_URL: REST_URL },
   stdio: "ignore",
 });
-for (let i = 0; i < 60; i++) {
+for (let i = 0; !REMOTE && i < 60; i++) {
   try {
     if ((await fetch(BASE)).ok) break;
   } catch {}
@@ -247,7 +249,12 @@ try {
   const shown = finishedText.match(/Tổng thời gian xếp hạng\s*(\d\d:\d\d)/)?.[1];
   const dbTotal = me ? Math.floor(me.rank_ms / 1000) : -1;
   const shownSec = shown ? Number(shown.slice(0, 2)) * 60 + Number(shown.slice(3)) : -2;
-  check("Tổng thời gian trên máy khớp DB (±1s)", Math.abs(shownSec - dbTotal) <= 1, `máy ${shown} · DB ${dbTotal}s`);
+  check("Tổng thời gian trên máy khớp CHÍNH XÁC với DB", shownSec === dbTotal, `máy ${shown} · DB ${dbTotal}s`);
+  // Sau F5 (lấy lại từ server) vẫn phải đúng y như vậy
+  await page.reload();
+  await page.getByText("VỀ ĐÍCH!").waitFor({ timeout: 10000 });
+  const shownAfter = (await page.locator("main").innerText()).match(/Tổng thời gian xếp hạng\s*(\d\d:\d\d)/)?.[1];
+  check("Sau F5: thời gian về đích vẫn khớp chính xác", shownAfter === shown, `trước ${shown} · sau F5 ${shownAfter}`);
 
   // ---- Host kết thúc: người chơi B chưa xong thấy HẾT GIỜ ----------------------
   console.log("Kết thúc");
@@ -271,7 +278,7 @@ try {
   }
 } finally {
   await browser.close();
-  vite.kill();
+  vite?.kill();
 }
 
 console.log(`\n${passed} đạt, ${failed} lỗi`);

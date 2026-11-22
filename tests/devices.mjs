@@ -18,7 +18,9 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = 4179;
-const BASE = `http://127.0.0.1:${PORT}`;
+// DEVICES_BASE_URL=https://… => test thẳng trang đã deploy (không build / không chạy server trên máy)
+const REMOTE = process.env.DEVICES_BASE_URL?.replace(/\/$/, "");
+const BASE = REMOTE || `http://127.0.0.1:${PORT}`;
 const OUT = join(root, "tests", "screens");
 
 const PHONE_SCREENS = ["join", "lobby", "countdown", "game1", "game2", "game3", "finished", "ended"];
@@ -214,7 +216,7 @@ async function checkPage(browser, dev, pg, scheme = "light") {
     // server trả file font thành công + trình duyệt báo đã tải xong. Lỗi thật (thiếu file, sai đường dẫn)
     // vẫn bị bắt vì server sẽ trả 404 hoặc không có yêu cầu nào.
     const okStatus = (f) => [200, 304].includes(fontResponses.get(f));
-    const networkOk = okStatus("akina.otf") && okStatus("grandstander.ttf");
+    const networkOk = okStatus("akina.woff2") && okStatus("grandstander.woff2");
     const setLoaded = fontsLoaded ? true : await page.evaluate(() => document.fonts.status === "loaded");
     record(dev.name, tag, "Font thương hiệu tải được", fontsLoaded || (networkOk && setLoaded), fontStatus + (fontsLoaded ? "" : ` · mạng: ${JSON.stringify(Object.fromEntries(fontResponses))}`));
     record(dev.name, tag, "Không lỗi JavaScript", errors.length === 0, errors.slice(0, 2).join(" | "));
@@ -245,7 +247,8 @@ async function checkPage(browser, dev, pg, scheme = "light") {
 // ---------------------------------------------------------------------------
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
-const preview = await startPreview();
+const preview = REMOTE ? null : await startPreview();
+if (REMOTE) console.log(`Test trên trang đã deploy: ${REMOTE}`);
 const ENGINES = { chromium, webkit };
 let browser = null;
 let browserRestarts = 0;
@@ -287,7 +290,7 @@ try {
   try {
     await browser?.close();
   } catch {}
-  preview.kill();
+  preview?.kill();
 }
 if (browserRestarts) console.log(`\n(Trình duyệt test phải mở lại ${browserRestarts} lần do sập)`);
 

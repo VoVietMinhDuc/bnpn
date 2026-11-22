@@ -5,23 +5,23 @@
    --------------------------------------------------------------------------- */
 @font-face {
   font-family: "Akina";
-  src: url("/fonts/akina.otf") format("opentype");
+  src: url("/fonts/akina.woff2") format("woff2");
   font-display: swap;
 }
 @font-face {
   font-family: "Grandstander";
-  src: url("/fonts/grandstander.ttf") format("truetype");
+  src: url("/fonts/grandstander.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
   font-family: "Purenotes";
-  src: url("/fonts/purenotes.ttf") format("truetype");
+  src: url("/fonts/purenotes.woff2") format("woff2");
   font-display: swap;
 }
 @font-face {
   font-family: "Cool Crayon";
-  src: url("/fonts/cool-crayon.otf") format("opentype");
+  src: url("/fonts/cool-crayon.woff2") format("woff2");
   font-display: swap;
 }
 

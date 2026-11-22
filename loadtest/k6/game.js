@@ -24,7 +24,7 @@ const PROFILE = __ENV.PROFILE || "realistic";
 const WRONG_RATE = Number(__ENV.WRONG_RATE || 0.25);
 const CHAOS = Number(__ENV.CHAOS || 0);
 const COUNTDOWN = 5;
-const JOIN_WINDOW_S = 3;
+const JOIN_WINDOW_S = Number(__ENV.JOIN_WINDOW || 3); // giây; 0.5 = mọi người quét QR gần như cùng lúc
 const THINK = { realistic: [1, 6], stress: [0.1, 0.4], spam: [0, 0.02] }[PROFILE];
 if (!THINK) throw new Error(`Profile không hợp lệ: ${PROFILE}`);
 if (!HOST_KEY) throw new Error("Thiếu HOST_KEY");
