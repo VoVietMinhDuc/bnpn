@@ -1,0 +1,250 @@
+# CI/CD – ĐO ĐỎ "ĐỌ" NHÁP
+#
+#   PR / push ─▶ quality ──┬─▶ database (Postgres + PostgREST thật, E2E, test tải)
+#                          ├─▶ devices  (11 thiết bị, WebKit + Chromium)
+#                          └─▶ deploy-preview   (chỉ PR, sau khi quality đạt)
+#   push main ─▶ (quality + database + devices ĐỀU đạt) ─▶ deploy-production ─▶ kiểm tra link
+#
+# Deploy dùng Vercel CLI (vercel.json đã tắt tự deploy theo Git của Vercel => chỉ deploy khi test đạt).
+# Cần 3 secret trong GitHub: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID (xem README › CI/CD).
+# Chưa có secret thì 2 job deploy tự bỏ qua kèm cảnh báo, không làm đỏ pipeline.
+
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: "22"
+  VERCEL_CLI: "vercel@65.12.1"
+
+jobs:
+  # ---------------------------------------------------------------------------
+  quality:
+    name: Typecheck · Unit test · Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Typecheck (TypeScript 7)
+        run: npm run typecheck
+      - name: Unit test (vitest)
+        run: npm test
+      - name: Kiểm tra đề (đủ 10 + 20 + 5 đáp án, không lộ đáp án ra client)
+        run: npm run seed:build
+      - name: Build
+        run: npx vite build
+
+  # ---------------------------------------------------------------------------
+  database:
+    name: DB + RPC + E2E + test tải
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Cài trình duyệt Playwright
+        run: npx playwright install --with-deps chromium webkit
+      - name: Bật Postgres + PostgREST, dựng schema + seed
+        run: npm run db:up
+      - name: Test chức năng RPC (bảo mật, mã phòng, giới hạn 90, chấm điểm, xếp hạng…)
+        run: npm run test:db
+      - name: E2E người chơi (iPhone giả lập, server thật)
+        run: npm run test:e2e
+      - name: E2E màn Host + /control
+        run: npm run test:e2e:host
+      - name: Test tải 120 người (giả lập mạng rớt 5%)
+        run: npm run loadtest -- --players 120 --profile stress --chaos 0.05
+      - name: Log PostgREST / Postgres khi lỗi
+        if: failure()
+        run: |
+          docker logs bnpn-rest --tail 200 || true
+          docker logs bnpn-db --tail 200 || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: database-e2e-results
+          path: |
+            loadtest/results/
+            tests/e2e-fail.png
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  devices:
+    name: Giao diện 11 thiết bị (WebKit + Chromium)
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Cài trình duyệt Playwright
+        run: npx playwright install --with-deps chromium webkit
+      - name: Test thiết bị (tràn khung, chữ mồ côi, font, dark mode, LED…)
+        run: npm run test:devices
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: device-screenshots
+          path: tests/screens/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  deploy-preview:
+    name: Deploy xem trước (PR)
+    needs: quality
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    environment:
+      name: preview
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - name: Kiểm tra secret Vercel
+        id: guard
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::warning::Chưa cấu hình VERCEL_TOKEN / VERCEL_ORG_ID / VERCEL_PROJECT_ID – bỏ qua deploy."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.guard.outputs.skip != 'true'
+      - uses: actions/setup-node@v7
+        if: steps.guard.outputs.skip != 'true'
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Build + deploy preview
+        id: deploy
+        if: steps.guard.outputs.skip != 'true'
+        run: |
+          npm i -g "$VERCEL_CLI"
+          vercel pull --yes --environment=preview --token="$VERCEL_TOKEN"
+          vercel build --token="$VERCEL_TOKEN"
+          if ! grep -rqs "supabase.co" .vercel/output/static/assets/; then
+            echo "::error::Bản build không có URL Supabase – đặt VITE_SUPABASE_URL + VITE_SUPABASE_PUBLISHABLE_KEY (Preview) trên Vercel."
+            exit 1
+          fi
+          url=$(vercel deploy --prebuilt --token="$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "### Bản xem trước: $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Comment link xem trước vào PR
+        if: steps.guard.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          gh pr comment "${{ github.event.pull_request.number }}" --repo "${{ github.repository }}" --body \
+          "🔎 Bản xem trước: $URL
+          - Người chơi: $URL/play
+          - Màn LED: $URL/host
+          - Điều khiển: $URL/control
+          _(Bản xem trước dùng chung Supabase với bản thật nếu Vercel Preview dùng cùng biến môi trường – cẩn thận khi bấm Reset.)_"
+
+  # ---------------------------------------------------------------------------
+  deploy-production:
+    name: Deploy production (Vercel)
+    needs: [quality, database, devices]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: vercel-production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - name: Kiểm tra secret Vercel
+        id: guard
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::warning::Chưa cấu hình VERCEL_TOKEN / VERCEL_ORG_ID / VERCEL_PROJECT_ID – bỏ qua deploy production."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.guard.outputs.skip != 'true'
+      - uses: actions/setup-node@v7
+        if: steps.guard.outputs.skip != 'true'
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Build + deploy production
+        id: deploy
+        if: steps.guard.outputs.skip != 'true'
+        run: |
+          npm i -g "$VERCEL_CLI"
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+          # Chặn deploy nếu bản build không có URL Supabase (quên đặt biến môi trường trên Vercel)
+          if ! grep -rqs "supabase.co" .vercel/output/static/assets/; then
+            echo "::error::Bản build không có URL Supabase – đặt VITE_SUPABASE_URL + VITE_SUPABASE_PUBLISHABLE_KEY (Production) trên Vercel rồi chạy lại."
+            exit 1
+          fi
+          url=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Kiểm tra sau deploy (các trang + font + logo)
+        if: steps.guard.outputs.skip != 'true'
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          set -e
+          for path in /play /host /control /play?preview=game1; do
+            code=$(curl -s -o /tmp/page.html -w "%{http_code}" "$URL$path")
+            echo "$path → HTTP $code"
+            if [ "$code" != "200" ] || ! grep -q 'id="root"' /tmp/page.html; then
+              echo "::error::$path lỗi (HTTP $code)"
+              exit 1
+            fi
+          done
+          for asset in /fonts/akina.otf /fonts/grandstander.ttf /brand/logo-white.png; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "$URL$asset")
+            echo "$asset → HTTP $code"
+            if [ "$code" != "200" ]; then
+              echo "::error::$asset lỗi (HTTP $code)"
+              exit 1
+            fi
+          done
+          {
+            echo "### ✅ Đã deploy production"
+            echo "- Người chơi: $URL/play"
+            echo "- Màn LED: $URL/host"
+            echo "- Điều khiển: $URL/control"
+          } >> "$GITHUB_STEP_SUMMARY"

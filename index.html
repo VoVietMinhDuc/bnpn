@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Không chặn phóng to (người dùng cần zoom được); viewport-fit=cover + safe-area trong CSS cho tai thỏ -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Chặn chế độ tối ép buộc (Samsung Internet, Chrome Android) tự đảo màu thương hiệu -->
+    <meta name="color-scheme" content="light only" />
+    <!-- iOS/Android không tự biến số điện thoại, email, địa chỉ trong CV thành link -->
+    <meta name="format-detection" content="telephone=no, email=no, address=no, date=no" />
+    <meta name="theme-color" content="#0255cd" />
+    <link rel="icon" type="image/png" href="/brand/logo-blue.png" />
+    <link rel="apple-touch-icon" href="/brand/logo-blue.png" />
+    <!-- Tải trước font chính để màn hình đầu không bị nhảy chữ -->
+    <link rel="preload" href="/fonts/grandstander.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/fonts/akina.otf" as="font" type="font/otf" crossorigin />
+    <title>Đo Đỏ "Đọ" Nháp – Bản Nháp Phác Nghề</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="padding: 24px; font-family: sans-serif; color: #fff">
+        Trình duyệt đang tắt JavaScript. Hãy bật JavaScript hoặc mở bằng Chrome / Safari để chơi.
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

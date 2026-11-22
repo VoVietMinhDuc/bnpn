@@ -1,0 +1,33 @@
+# Môi trường giả lập Supabase để test cục bộ: Postgres + PostgREST (lớp API
+# Supabase dùng cho supabase.rpc()). Chỉ dùng cho dev/test, không dùng thật.
+name: bnpn-dev
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: bnpn-db
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "54322:5432"
+    command: ["postgres", "-c", "max_connections=100"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  rest:
+    image: postgrest/postgrest:v12.2.3
+    container_name: bnpn-rest
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGRST_DB_URI: postgres://authenticator:authpass@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_POOL: 10
+      PGRST_JWT_SECRET: local-dev-secret-local-dev-secret-local-dev
+    ports:
+      - "54321:3000"

@@ -1,0 +1,12 @@
+# Luôn dùng LF (chuẩn Linux) cho file chữ: script SQL / shell chạy trên CI Linux không bị lỗi CRLF.
+* text=auto eol=lf
+
+# File nhị phân: không bao giờ đổi
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.otf binary
+*.ttf binary
+*.woff binary
+*.woff2 binary

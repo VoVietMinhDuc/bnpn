@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.host-key.local
+loadtest/results/
+tests/screens/
+tests/e2e-fail.png
+dist-test/

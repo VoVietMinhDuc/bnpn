@@ -1,0 +1,55 @@
+// Kiểu dùng chung giữa phiên chơi thật (usePlayerSession) và phiên xem trước (usePreviewSession).
+import type { GameContent, GameInfo, PlayerState } from "@/lib/api/types";
+import type { PlayPhase } from "./phase";
+
+export type FeedbackKind = "correct" | "wrong";
+
+export interface SubmitOutcome {
+  /** ignored: đã giải rồi / không hợp lệ (không phạt); error: không gửi được sau nhiều lần thử */
+  kind: FeedbackKind | "ignored" | "error";
+  stageCompleted?: boolean;
+  finished?: boolean;
+}
+
+export interface PlayerSession {
+  /** "loading" khi đã có token nhưng chưa lấy được trạng thái từ server */
+  phase: PlayPhase | "loading";
+  player: PlayerState | null;
+  game: GameInfo | null;
+  content: GameContent | null;
+  solved: ReadonlySet<string>;
+  /** Seed xáo trộn riêng cho người chơi này (cố định qua F5) */
+  seed: string;
+  /** Đang gửi lại vì mạng chập chờn */
+  reconnecting: boolean;
+  /** ms còn lại tới lúc bắt đầu (theo giờ server), null nếu chưa bấm Bắt đầu */
+  msToStart: number | null;
+  /** Thời gian đã chơi (ms, theo giờ server) */
+  elapsedMs: () => number;
+  /** Thời gian về đích chính thức (ms) nếu đã về đích */
+  finishMs: number | null;
+  /** Trả về thông báo lỗi để hiện trên form, hoặc null nếu thành công */
+  join: (name: string, school: string, contact: string, roomCode: string) => Promise<string | null>;
+  submit: (itemId: string, choice: string) => Promise<SubmitOutcome>;
+  /** Chỉ xóa vé trên máy (vd. server báo token không còn hợp lệ) */
+  leave: () => void;
+  /** Thoát phòng ở phòng chờ: XÓA tài khoản trên server rồi quay về form (điền sẵn thông tin cũ).
+   *  Trả về thông báo lỗi hoặc null. */
+  exitRoom: () => Promise<string | null>;
+  /** Thông tin đã nhập lần gần nhất trên máy này (để điền sẵn form) */
+  lastJoin: LastJoin | null;
+  /** Thông báo hiện ở form vào phòng (vd. BTC đã xóa bạn khỏi phòng) */
+  notice: string | null;
+}
+
+export interface LastJoin {
+  name: string;
+  school: string;
+  contact: string;
+  /** Mã phòng đã nhập (máy cũ có thể chưa lưu) */
+  roomCode?: string;
+}
+
+export const TOTAL_ITEMS = 35;
+export const PENALTY_MS = 10_000;
+export const SCHOOLS = ["Greenwich", "FPT", "Swinburne"] as const;

@@ -1,0 +1,72 @@
+{
+  "_note": "Game 1 – Soi lỗi CV. CV được render bằng HTML, mỗi segment là một vùng chạm. isError=true là 1 trong 10 lỗi cần tìm. Chạm vào segment isError=false hoặc vùng trống = chạm trượt (khóa 5s, +10s). Trường 'reason' chỉ dành cho BTC/MC, KHÔNG gửi xuống client.",
+  "game": 1,
+  "title": "CV ứng tuyển Thực tập sinh Marketing",
+  "sections": [
+    {
+      "id": "header",
+      "heading": null,
+      "segments": [
+        { "id": "cv-photo", "text": "[Ảnh selfie đeo kính râm, chụp ở quán cà phê]", "isError": true, "reason": "Ảnh đại diện không chuyên nghiệp, nên dùng ảnh chân dung rõ mặt, phông trơn." },
+        { "id": "cv-name", "text": "TRẦN MINH ANH", "isError": false },
+        { "id": "cv-position", "text": "Ứng tuyển: Thực tập sinh Marketing", "isError": false },
+        { "id": "cv-email", "text": "Email: boylanhlung2k5@gmail.com", "isError": true, "reason": "Email thiếu chuyên nghiệp, nên dùng họ tên (vd: minhanh.tran@gmail.com)." },
+        { "id": "cv-phone", "text": "SĐT: 0912 345 678", "isError": false },
+        { "id": "cv-address", "text": "Địa chỉ: Quận 7, TP. Hồ Chí Minh", "isError": false },
+        { "id": "cv-personal", "text": "Cân nặng: 52kg · Tình trạng hôn nhân: Độc thân", "isError": true, "reason": "Thông tin cá nhân không liên quan đến công việc, nên bỏ." }
+      ]
+    },
+    {
+      "id": "objective",
+      "heading": "MỤC TIÊU NGHỀ NGHIỆP",
+      "segments": [
+        { "id": "cv-objective", "text": "Mong muốn tìm một công việc lương cao, ổn định, ít áp lực.", "isError": true, "reason": "Mục tiêu chung chung, chỉ nói điều mình muốn nhận, không nêu giá trị mang lại cho công ty." }
+      ]
+    },
+    {
+      "id": "education",
+      "heading": "HỌC VẤN",
+      "segments": [
+        { "id": "cv-school", "text": "Đại học Swinburne Việt Nam – Ngành Truyền thông", "isError": false },
+        { "id": "cv-edu-time", "text": "2023 – Hiện tại", "isError": false },
+        { "id": "cv-gpa", "text": "GPA: 3.2/4.0", "isError": false }
+      ]
+    },
+    {
+      "id": "experience",
+      "heading": "KINH NGHIỆM LÀM VIỆC",
+      "segments": [
+        { "id": "cv-job1-title", "text": "Cộng tác viên Content – Công ty ABC Media", "isError": false },
+        { "id": "cv-job1-time", "text": "06/2024 – 03/2024", "isError": true, "reason": "Mốc thời gian vô lý: ngày kết thúc trước ngày bắt đầu." },
+        { "id": "cv-job1-desc", "text": "Làm nhiều việc khác nhau ở công ty, được mọi người quý.", "isError": true, "reason": "Mô tả mơ hồ, không có nhiệm vụ cụ thể và kết quả đo lường được." },
+        { "id": "cv-job2-title", "text": "Trưởng ban Truyền thông – CLB Sự kiện trường", "isError": false },
+        { "id": "cv-job2-time", "text": "09/2024 – Hiện tại", "isError": false },
+        { "id": "cv-job2-desc", "text": "Lên kế hoạch nội dung cho 3 sự kiện, tăng 40% lượt theo dõi fanpage sau 6 tháng.", "isError": false }
+      ]
+    },
+    {
+      "id": "skills",
+      "heading": "KỸ NĂNG",
+      "segments": [
+        { "id": "cv-skill-office", "text": "Thành thạo Microsof Ofice, Canva", "isError": true, "reason": "Sai chính tả (Microsoft Office) ngay ở phần kỹ năng." },
+        { "id": "cv-skill-english", "text": "Tiếng Anh: Thành thạo như người bản xứ (IELTS 5.0)", "isError": true, "reason": "Tự đánh giá phóng đại, mâu thuẫn với chứng chỉ." },
+        { "id": "cv-skill-soft", "text": "Làm việc nhóm, quản lý thời gian", "isError": false }
+      ]
+    },
+    {
+      "id": "hobbies",
+      "heading": "SỞ THÍCH",
+      "segments": [
+        { "id": "cv-hobby-good", "text": "Đọc sách, chụp ảnh", "isError": false },
+        { "id": "cv-hobby-bad", "text": "Ngủ nướng, chơi game xuyên đêm", "isError": true, "reason": "Sở thích gây ấn tượng tiêu cực với nhà tuyển dụng." }
+      ]
+    },
+    {
+      "id": "reference",
+      "heading": "NGƯỜI THAM CHIẾU",
+      "segments": [
+        { "id": "cv-reference", "text": "Bà Nguyễn Thị Lan – Mẹ ruột – SĐT: 0909 123 456", "isError": true, "reason": "Người thân không phải người tham chiếu khách quan, nên là giảng viên hoặc quản lý cũ." }
+      ]
+    }
+  ]
+}

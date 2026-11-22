@@ -1,0 +1,46 @@
+{
+  "name": "bnpn",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "seed:build": "node scripts/build-seed.mjs",
+    "db:up": "node scripts/db-local.mjs up",
+    "db:reset": "node scripts/db-local.mjs reset",
+    "db:down": "node scripts/db-local.mjs down",
+    "test:db": "node tests/functional.mjs",
+    "loadtest": "node loadtest/run.mjs",
+    "loadtest:k6": "node scripts/k6.mjs",
+    "test:devices": "vite build --outDir dist-test --emptyOutDir && node tests/devices.mjs",
+    "test:e2e": "node tests/e2e-play.mjs",
+    "test:e2e:host": "node tests/e2e-host.mjs"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "qrcode.react": "^4.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.6"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "jsdom": "^28.1.0",
+    "playwright": "^1.65.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
+  }
+}

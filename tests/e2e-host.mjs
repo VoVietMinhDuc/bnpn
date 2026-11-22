@@ -1,0 +1,237 @@
+// Test đầu-cuối màn hình Host (LED 1920) + trang /control (điện thoại), server thật cục bộ.
+// Người chơi được giả lập qua RPC (luồng điện thoại đã có tests/e2e-play.mjs).
+// CẢNH BÁO: gọi reset_game. Chỉ chạy trên DB cục bộ.
+//
+// Chạy: npm run test:e2e:host
+
+import { chromium } from "playwright";
+import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { randomUUID } from "node:crypto";
+import { rpc, loadHostKey, loadAnswers, REST_URL } from "../loadtest/client.mjs";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const PORT = 5182;
+const BASE = `http://127.0.0.1:${PORT}`;
+const KEY = loadHostKey();
+const ROOM = (await rpc("get_room_code", { p_key: KEY })).room_code ?? "";
+const A = loadAnswers();
+
+if (!REST_URL.includes("127.0.0.1") && !REST_URL.includes("localhost")) {
+  console.error("✗ Test này gọi reset_game — chỉ chạy trên DB cục bộ.");
+  process.exit(1);
+}
+
+let passed = 0;
+let failed = 0;
+const check = (name, ok, detail = "") => {
+  ok ? passed++ : failed++;
+  console.log(`  ${ok ? "✓" : "✗"} ${name}${!ok && detail ? `  (${detail})` : ""}`);
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const submit = (token, item, choice) => rpc("submit_answer", { p_token: token, p_item_id: item, p_choice: choice, p_request_id: randomUUID() });
+const status = async () => (await rpc("get_host_dashboard", { p_key: KEY, p_since_event: 0 })).game.status;
+
+const vite = spawn(process.execPath, [join(root, "node_modules", "vite", "bin", "vite.js"), "--port", String(PORT), "--strictPort", "--host", "127.0.0.1"], {
+  cwd: root,
+  env: { ...process.env, VITE_REST_URL: REST_URL },
+  stdio: "ignore",
+});
+for (let i = 0; i < 60; i++) {
+  try {
+    if ((await fetch(BASE)).ok) break;
+  } catch {}
+  await sleep(500);
+}
+
+const browser = await chromium.launch();
+let host;
+try {
+  console.log(`Test màn hình Host trên ${REST_URL}\n`);
+  await rpc("reset_game", { p_key: KEY, p_confirm: "RESET" });
+
+  const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, acceptDownloads: true });
+  host = await ctx.newPage();
+  host.on("pageerror", (e) => check("Không lỗi JS trên màn hình Host", false, e.message));
+
+  // ---- Host key ---------------------------------------------------------------
+  console.log("Host key");
+  await host.goto(`${BASE}/host`);
+  await host.locator("input[type=password]").fill("sai-key");
+  await host.getByRole("button", { name: "Vào" }).click();
+  await host.getByText("Sai host key.").waitFor({ timeout: 10000 });
+  check("Nhập sai host key → bị từ chối", true);
+  await host.locator("input[type=password]").fill(KEY);
+  await host.getByRole("button", { name: "Vào" }).click();
+  await host.getByText("Quét QR để vào phòng").waitFor({ timeout: 10000 });
+  check("Đúng host key → vào phòng chờ, có QR", await host.locator("svg title", { hasText: "Mã QR vào phòng" }).count() === 1);
+  check("Chưa ai vào → nút BẮT ĐẦU bị khóa", await host.getByRole("button", { name: /BẮT ĐẦU/ }).isDisabled());
+
+  // ---- Người chơi vào phòng -----------------------------------------------------
+  console.log("Phòng chờ");
+  const players = [
+    ["Host E2E Một", "FPT", "HE2E001"],
+    ["Host E2E Hai", "Greenwich", "HE2E002"],
+    ["Host E2E Ba", "Swinburne", "HE2E003"],
+  ];
+  const tokens = [];
+  for (const [n, s, c] of players) tokens.push((await rpc("join_game", { p_name: n, p_school: s, p_contact: c, p_room_code: ROOM })).token);
+  await host.getByText("3", { exact: true }).first().waitFor({ timeout: 5000 });
+  const lobbyText = await host.locator("main").innerText();
+  check("LED cập nhật 3 người trong ≤ 5s (poll 1s)", lobbyText.includes("người đã vào phòng"));
+  check("Hiện TÊN tất cả người đã vào", ["Host E2E Một", "Host E2E Hai", "Host E2E Ba"].every((n) => lobbyText.includes(n)), lobbyText.slice(0, 300));
+  check("KHÔNG hiện số lượng theo trường", !/Greenwich|Swinburne|FPT/.test(lobbyText), lobbyText.slice(0, 300));
+  const wall = host.getByRole("list", { name: "Người đã vào phòng" });
+  check("Thứ tự vào phòng: người vào trước đứng trước", (await wall.locator("li").first().innerText()) === "Host E2E Một");
+
+  // ---- Bắt đầu: bấm → popup xác nhận (Hủy thì không bắt đầu) ----------------------
+  console.log("Bắt đầu");
+  const startBtn = host.getByRole("button", { name: "BẮT ĐẦU" });
+  const dlg = (page) => page.getByRole("dialog");
+  await startBtn.click();
+  await dlg(host).getByText("Bắt đầu cuộc thi?").waitFor({ timeout: 3000 });
+  check("Bấm BẮT ĐẦU → hiện popup xác nhận (có số người trong phòng)", (await dlg(host).innerText()).includes("3 người"));
+  await dlg(host).getByRole("button", { name: "Hủy" }).click();
+  await sleep(800);
+  check("Bấm Hủy → KHÔNG bắt đầu (chống bấm nhầm)", (await status()) === "lobby" && (await dlg(host).count()) === 0);
+  await startBtn.click();
+  await dlg(host).getByRole("button", { name: "Bắt đầu" }).click();
+  await host.getByText("Chuẩn bị…").waitFor({ timeout: 5000 });
+  check("Xác nhận → bắt đầu, LED đếm ngược", (await status()) === "running");
+  await host.getByText("Bảng tạm – Top 10").waitFor({ timeout: 10000 });
+  check("Hết đếm ngược → màn hình đang thi", true);
+
+  // ---- Người chơi ghi điểm ------------------------------------------------------
+  console.log("Đang thi");
+  const [t1, t2] = tokens;
+  await submit(t1, A.stage1.decoys[0], "tap"); // 1 lần sai
+  for (const id of A.stage1.errors) await submit(t1, id, "tap");
+  for (const c of A.stage2) await submit(t1, c.id, c.answer);
+  for (const s of A.stage3) await submit(t1, s.id, s.answer);
+  for (const id of A.stage1.errors) await submit(t2, id, "tap");
+  for (const c of A.stage2.slice(0, 2)) await submit(t2, c.id, c.answer);
+
+  await host.getByText("vừa về đích!").waitFor({ timeout: 5000 });
+  check("Diễn biến hiện 'vừa về đích!' trong ≤ 5s", true);
+  const runText = await host.locator("main").innerText();
+  check("Top 1 là người đã về đích, kèm phạt +10s", /1\s*\n?\s*Host E2E Một[\s\S]*\+10s/.test(runText), runText.slice(0, 300));
+  // LED poll mỗi giây: chờ tới khi tiến độ người chơi thứ 2 kịp cập nhật
+  const shows12 = await host.getByText("12/35").waitFor({ timeout: 5000 }).then(() => true, () => false);
+  check("Người chưa về đích hiện số ý (12/35)", shows12);
+
+  // ---- Kết thúc từ trang /control trên điện thoại ---------------------------------
+  console.log("Trang điều khiển dự phòng (điện thoại)");
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  const ctl = await phone.newPage();
+  await ctl.goto(`${BASE}/control`);
+  await ctl.locator("input[type=password]").fill(KEY);
+  await ctl.getByRole("button", { name: "Vào" }).click();
+  await ctl.getByText("Đang thi").waitFor({ timeout: 10000 });
+  check("/control: thấy trạng thái Đang thi", (await ctl.locator("main").innerText()).includes("Người chơi"));
+  check("/control: nút BẮT ĐẦU bị khóa khi đang thi", await ctl.getByRole("button", { name: /BẮT ĐẦU/ }).isDisabled());
+  // Đổi mã phòng bằng popup (kiểm tra báo lỗi khi gõ sai định dạng), rồi trả lại mã cũ
+  await ctl.getByRole("button", { name: "Nhập mã khác…" }).click();
+  const input = dlg(ctl).getByRole("textbox");
+  await input.fill("ab");
+  check("Popup nhập mã: gõ sai định dạng → báo lỗi, nút Tiếp tục bị khóa", (await dlg(ctl).innerText()).includes("4–8 chữ số") && (await dlg(ctl).getByRole("button", { name: "Tiếp tục" }).isDisabled()));
+  await input.fill("7777");
+  await dlg(ctl).getByRole("button", { name: "Tiếp tục" }).click();
+  await dlg(ctl).getByText("Đổi mã phòng thành 7777?").waitFor({ timeout: 3000 });
+  await dlg(ctl).getByRole("button", { name: "Đổi mã" }).click();
+  await ctl.getByText("Đã đổi mã thành 7777").waitFor({ timeout: 5000 });
+  check("Popup xác nhận → đổi mã thành công (7777)", (await rpc("get_room_code", { p_key: KEY })).room_code === "7777");
+  await rpc("set_room_code", { p_key: KEY, p_code: ROOM }); // trả lại mã ban đầu
+
+  await ctl.getByRole("button", { name: "KẾT THÚC" }).click();
+  await dlg(ctl).getByText("Kết thúc cuộc thi?").waitFor({ timeout: 3000 });
+  await dlg(ctl).getByRole("button", { name: "Kết thúc" }).click();
+  await ctl.getByText("Đã kết thúc.").waitFor({ timeout: 5000 });
+  check("/control: bấm KẾT THÚC → popup → xác nhận → kết thúc", (await status()) === "ended");
+
+  // ---- Công bố Top 3 trên LED ----------------------------------------------------
+  console.log("Công bố kết quả");
+  await host.getByText("KẾT QUẢ CHUNG CUỘC").waitFor({ timeout: 5000 });
+  check("LED tự chuyển sang màn hình công bố", true);
+  await host.getByRole("button", { name: /Lật hạng 3/ }).waitFor({ timeout: 5000 });
+  check("Chưa lật: không lộ tên ai", !(await host.locator("main").innerText()).includes("Host E2E"));
+  await host.keyboard.press("Space");
+  await sleep(300);
+  let t = await host.locator("main").innerText();
+  check("Phím cách lần 1 → lộ hạng 3, chưa lộ hạng 1–2", t.includes("Host E2E Ba") && !t.includes("Host E2E Một") && !t.includes("Host E2E Hai"));
+  await host.keyboard.press("Space");
+  await host.keyboard.press("ArrowRight");
+  await sleep(300);
+  t = await host.locator("main").innerText();
+  check("Lật đủ → hạng 1 là người về đích, hạng 2 là người làm nhiều ý hơn", t.includes("Host E2E Một") && t.includes("Host E2E Hai") && t.includes("12/35 ý"));
+
+  const [dl] = await Promise.all([host.waitForEvent("download"), host.getByRole("button", { name: "Tải CSV kết quả" }).click()]);
+  const csv = readFileSync(await dl.path(), "utf8");
+  const lines = csv.replace(/^﻿/, "").split("\r\n");
+  check("Tải CSV: có BOM, 1 dòng tiêu đề + 3 người", csv.startsWith("﻿") && lines.length === 4, `${lines.length} dòng`);
+  check("CSV dòng 1: Host E2E Một, đủ 35 ý, 1 lần sai, có SĐT/MSSV", /^1,Host E2E Một,FPT,HE2E001,Có,35,1,/.test(lines[1] ?? ""), lines[1]);
+
+  await host.getByRole("button", { name: "Bảng đầy đủ" }).click();
+  check("Bảng đầy đủ: đủ 3 người", (await host.locator("table tbody tr").count()) === 3);
+  await host.keyboard.press("Escape");
+
+  // ---- Reset (diễn tập) từ góc vận hành -------------------------------------------
+  console.log("Reset sau diễn tập");
+  await host.getByRole("button", { name: "Bảng điều khiển vận hành" }).click();
+  // Mã phòng được tải sau khi mở bảng => chờ tới khi hiện
+  const codeShown = await host
+    .getByText(ROOM || "đang tắt", { exact: true })
+    .waitFor({ timeout: 5000 })
+    .then(() => true, () => false);
+  check("Góc vận hành ⚙ hiện mã phòng cho người vận hành", codeShown);
+  await host.getByRole("button", { name: "Reset (diễn tập)…" }).click();
+  await dlg(host).getByText("Reset phòng?").waitFor({ timeout: 3000 });
+  check("Popup Reset: nút Reset bị khóa khi chưa gõ RESET", await dlg(host).getByRole("button", { name: "Reset" }).isDisabled());
+  await dlg(host).getByRole("textbox").fill("reset"); // tự in hoa thành RESET
+  await dlg(host).getByRole("button", { name: "Reset" }).click();
+  await host.getByText("Quét QR để vào phòng").waitFor({ timeout: 5000 });
+  check("Reset → LED quay về phòng chờ, 0 người", (await rpc("get_host_dashboard", { p_key: KEY, p_since_event: 0 })).total_players === 0);
+
+  // ---- BTC xóa người chơi (trang /control) --------------------------------------
+  console.log("BTC xóa người chơi khỏi phòng");
+  const phone2 = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  const pp = await phone2.newPage();
+  await pp.goto(`${BASE}/play`);
+  await pp.getByPlaceholder("••••").fill(ROOM);
+  await pp.getByPlaceholder("Nguyễn Văn A").fill("Tên Bậy Bạ");
+  await pp.getByRole("button", { name: "FPT", exact: true }).click();
+  await pp.getByPlaceholder("0912 345 678").fill("KICK777");
+  await pp.getByRole("button", { name: "Vào phòng" }).click();
+  await pp.getByText("Đã vào phòng! Chờ MC bắt đầu nhé…").waitFor({ timeout: 10000 });
+  await host.getByText("Tên Bậy Bạ").waitFor({ timeout: 5000 });
+  check("Tên bậy hiện trên LED", true);
+
+  await ctl.reload();
+  await ctl.getByPlaceholder("Tìm tên, trường, SĐT/MSSV…").fill("ten bay");
+  const rows = ctl.getByRole("button", { name: /^Xóa / });
+  await rows.first().waitFor({ timeout: 10000 });
+  check("/control: tìm 'ten bay' (không dấu) ra đúng 1 người", (await rows.count()) === 1);
+  await ctl.getByRole("button", { name: "Xóa Tên Bậy Bạ" }).click();
+  await ctl.getByRole("button", { name: "Hủy" }).click();
+  check("Bấm Hủy → không xóa (có bước xác nhận)", (await rpc("get_host_dashboard", { p_key: KEY, p_since_event: 0 })).total_players === 1);
+  await ctl.getByRole("button", { name: "Xóa Tên Bậy Bạ" }).click();
+  await ctl.getByRole("button", { name: "Xóa khỏi phòng" }).click();
+  await ctl.getByText('Đã xóa "Tên Bậy Bạ" khỏi phòng.').waitFor({ timeout: 5000 });
+  check("/control: xác nhận xóa → báo đã xóa", (await rpc("get_host_dashboard", { p_key: KEY, p_since_event: 0 })).total_players === 0);
+
+  await pp.getByText(/Bạn không còn trong phòng/).waitFor({ timeout: 8000 });
+  check("Điện thoại người bị xóa: về form vào phòng KÈM thông báo (≤ 8s)", true);
+  check("Form vẫn điền sẵn thông tin để vào lại", (await pp.getByPlaceholder("Nguyễn Văn A").inputValue()) === "Tên Bậy Bạ");
+  await host.waitForFunction(() => !document.body.innerText.includes("Tên Bậy Bạ"), null, { timeout: 5000 });
+  check("LED: tên bị xóa biến mất", true);
+} catch (e) {
+  check("Luồng Host chạy hết không bị kẹt", false, e.message.split("\n")[0]);
+  if (host) await host.screenshot({ path: join(root, "tests", "e2e-fail.png") }).catch(() => {});
+} finally {
+  await browser.close();
+  vite.kill();
+}
+
+console.log(`\n${passed} đạt, ${failed} lỗi`);
+process.exit(failed ? 1 : 0);

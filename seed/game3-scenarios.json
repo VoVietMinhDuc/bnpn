@@ -1,0 +1,76 @@
+{
+  "_note": "Game 3 – Xử lý tình huống. 5 tình huống chat, mỗi tình huống 4 phương án, client xáo thứ tự phương án. correct=true là phương án tối ưu. Trường 'correct' KHÔNG gửi xuống client.",
+  "game": 3,
+  "scenarios": [
+    {
+      "id": "s1",
+      "sender": { "name": "Chị Hạnh – HR", "role": "hr" },
+      "messages": [
+        "Chào em, chị là Hạnh bên nhân sự công ty XYZ.",
+        "Chị đã xem CV của em, em có thể phỏng vấn vào 9h sáng thứ Năm này không?"
+      ],
+      "options": [
+        { "id": "s1a", "text": "Dạ em chào chị, em cảm ơn chị đã liên hệ. Em xác nhận tham gia phỏng vấn lúc 9h thứ Năm ạ. Chị cho em xin địa chỉ hoặc link phỏng vấn nhé.", "correct": true },
+        { "id": "s1b", "text": "Ok chị.", "correct": false },
+        { "id": "s1c", "text": "Thứ Năm em bận đi chơi rồi, hôm khác được không chị?", "correct": false },
+        { "id": "s1d", "text": "Dạ cho em hỏi lương bao nhiêu trước rồi em mới đi phỏng vấn ạ.", "correct": false }
+      ]
+    },
+    {
+      "id": "s2",
+      "sender": { "name": "Anh Tuấn – Trưởng nhóm", "role": "boss" },
+      "messages": [
+        "Em ơi, báo cáo tuần anh giao hôm thứ Hai, deadline chiều nay 5h.",
+        "Em làm tới đâu rồi?"
+      ],
+      "options": [
+        { "id": "s2a", "text": "Dạ em đang làm ạ.", "correct": false },
+        { "id": "s2b", "text": "Dạ em đã xong 70%, còn phần số liệu kênh TikTok. Em dự kiến gửi anh lúc 4h để anh kịp xem ạ.", "correct": true },
+        { "id": "s2c", "text": "Em quên mất, giờ em làm liền ạ.", "correct": false },
+        { "id": "s2d", "text": "Dạ việc nhiều quá, anh giao cho bạn khác được không ạ?", "correct": false }
+      ]
+    },
+    {
+      "id": "s3",
+      "sender": { "name": "Anh Tuấn – Trưởng nhóm", "role": "boss" },
+      "messages": [
+        "Bài đăng em lên sáng nay bị sai giá sản phẩm, khách đang bình luận hỏi rất nhiều.",
+        "Chuyện gì vậy em?"
+      ],
+      "options": [
+        { "id": "s3a", "text": "Dạ do bên thiết kế gửi em file sai ạ.", "correct": false },
+        { "id": "s3b", "text": "Dạ lỗi nhỏ thôi anh, chắc khách không để ý đâu.", "correct": false },
+        { "id": "s3c", "text": "Dạ em xin lỗi anh, em đã không kiểm tra lại trước khi đăng. Em sửa bài ngay và trả lời các bình luận, từ giờ em sẽ đối chiếu bảng giá trước khi đăng ạ.", "correct": true },
+        { "id": "s3d", "text": "Em xóa bài luôn nha anh.", "correct": false }
+      ]
+    },
+    {
+      "id": "s4",
+      "sender": { "name": "Chị Hạnh – HR", "role": "hr" },
+      "messages": [
+        "Cảm ơn em đã tham gia phỏng vấn hôm qua.",
+        "Rất tiếc lần này công ty chưa thể tiếp nhận em vào vị trí thực tập. Chúc em may mắn nhé!"
+      ],
+      "options": [
+        { "id": "s4a", "text": "Vâng.", "correct": false },
+        { "id": "s4b", "text": "Sao em trả lời tốt vậy mà vẫn bị loại ạ?", "correct": false },
+        { "id": "s4c", "text": "Công ty chị cũng không phù hợp với em lắm.", "correct": false },
+        { "id": "s4d", "text": "Dạ em cảm ơn chị đã thông báo. Nếu được, chị có thể góp ý giúp em điểm cần cải thiện không ạ? Em mong có dịp ứng tuyển lại trong tương lai.", "correct": true }
+      ]
+    },
+    {
+      "id": "s5",
+      "sender": { "name": "Anh Tuấn – Trưởng nhóm", "role": "boss" },
+      "messages": [
+        "Tuần này team cần thêm người hỗ trợ sự kiện cuối tuần.",
+        "Em có tham gia được không? Anh biết em đang có lịch thi."
+      ],
+      "options": [
+        { "id": "s5a", "text": "Dạ được anh, em sẽ cố gắng hết sức ạ.", "correct": false },
+        { "id": "s5b", "text": "Dạ tuần này em thi cuối kỳ vào sáng thứ Bảy, em có thể hỗ trợ từ chiều thứ Bảy và cả Chủ nhật. Anh xem như vậy có ổn không ạ?", "correct": true },
+        { "id": "s5c", "text": "Em không đi được đâu anh.", "correct": false },
+        { "id": "s5d", "text": "Dạ có tính thêm lương không anh?", "correct": false }
+      ]
+    }
+  ]
+}
