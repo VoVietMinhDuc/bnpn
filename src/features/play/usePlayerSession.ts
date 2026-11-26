@@ -17,7 +17,7 @@ import { usePolling } from "@/lib/usePolling";
 import { uuidv4 } from "@/lib/uuid";
 import { useNow } from "@/shared/hooks/useNow";
 import { derivePhase, type PlayPhase } from "./phase";
-import type { LastJoin, PlayerSession, SubmitOutcome } from "./session";
+import { penaltyForStage, type LastJoin, type PlayerSession, type SubmitOutcome } from "./session";
 
 function readLastJoin(): LastJoin | null {
   try {
@@ -174,6 +174,7 @@ export function usePlayerSession(): PlayerSession {
                     stage: r.stage,
                     correct_count: r.correct_count,
                     wrong_count: r.wrong_count,
+                    penalty_ms: r.penalty_ms,
                     // Mốc về đích CHÍNH XÁC theo server: started_at + finish_ms (server tính tới mili-giây)
                     finished_at:
                       r.finished && r.finish_ms !== null && s.game.started_at
@@ -184,7 +185,13 @@ export function usePlayerSession(): PlayerSession {
               : s,
           );
           if (r.status === "correct") setSolved((prev) => new Set(prev).add(itemId));
-          return { kind: r.status, stageCompleted: r.stage_completed, finished: r.finished };
+          // Chọn sai không làm chuyển chặng => r.stage là game vừa bị phạt
+          return {
+            kind: r.status,
+            stageCompleted: r.stage_completed,
+            finished: r.finished,
+            penaltyAddedMs: r.status === "wrong" ? penaltyForStage(r.stage) : undefined,
+          };
         } catch {
           setReconnecting(false);
           return { kind: "error" };

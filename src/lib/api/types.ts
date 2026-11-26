@@ -47,6 +47,8 @@ export interface PlayerState {
   stage: Stage;
   correct_count: number;
   wrong_count: number;
+  /** Tổng phạt (ms), cộng dồn theo game lúc sai (migration 0009; DB cũ chưa có thì undefined) */
+  penalty_ms?: number;
   finished_at: string | null;
 }
 
@@ -107,7 +109,7 @@ export type SubmitResult =
       finish_ms: number | null;
       penalty_ms: number;
     }
-  | { ok: true; status: "already_solved"; stage: Stage; correct_count: number; wrong_count: number }
+  | { ok: true; status: "already_solved"; stage: Stage; correct_count: number; wrong_count: number; penalty_ms?: number }
   | Fail;
 
 // ---- Host -------------------------------------------------------------------

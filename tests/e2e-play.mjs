@@ -250,6 +250,8 @@ try {
       await options.filter({ hasText: wrong.text }).click();
       await waitWrong(page, 4);
       check("Chọn phương án chưa tối ưu → Sai 4, phương án đó bị mờ", await options.filter({ hasText: wrong.text }).isDisabled());
+      check("Game 3: câu khích lệ kèm +40s (phạt Game 3)", await page.getByRole("status").filter({ hasText: "+40s" }).isVisible());
+      check("Thanh trên: Sai 4 · +100s (3 × 20s + 40s)", (await page.locator("header").first().innerText()).includes("+100s"), await page.locator("header").first().innerText());
     }
     await options.filter({ hasText: sc.options.find((o) => o.correct).text }).click();
     n++;
@@ -261,7 +263,7 @@ try {
   await page.getByRole("heading", { name: "VỀ ĐÍCH!", exact: true }).waitFor({ timeout: 10000 });
   check("Đủ 35 ý → màn hình VỀ ĐÍCH", true);
   const finishedText = await page.locator("main").innerText();
-  check("Hiện phạt 4 lần sai × 20s = +80s", finishedText.includes("4 lần sai") && finishedText.includes("+80s"), finishedText.slice(0, 200));
+  check("Hiện phạt 4 lần sai = +100s (3 × 20s + 1 × 40s)", finishedText.includes("4 lần sai") && finishedText.includes("+100s"), finishedText.slice(0, 200));
 
   const fin = await rpc("get_final_results", { p_key: KEY });
   const me = fin.results.find((r) => r.name === "E2E Người Chơi");

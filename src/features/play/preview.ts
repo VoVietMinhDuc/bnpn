@@ -6,7 +6,7 @@
 import { useCallback, useMemo, useState } from "react";
 import type { GameContent, PlayerState, Stage } from "@/lib/api/types";
 import type { PlayPhase } from "./phase";
-import type { PlayerSession, SubmitOutcome } from "./session";
+import { penaltyForStage, type PlayerSession, type SubmitOutcome } from "./session";
 
 const FAKE_CONTENT: GameContent = {
   game1: {
@@ -102,6 +102,7 @@ export function usePreviewSession(initial: PlayPhase): PlayerSession {
     stage: STAGE_OF[initial] ?? 1,
     correct_count: initial === "finished" ? 35 : 0,
     wrong_count: initial === "finished" ? 2 : 0,
+    penalty_ms: initial === "finished" ? 60_000 : 0, // vd. 1 lần sai Game 1 (20s) + 1 lần sai Game 3 (40s)
     finished_at: initial === "finished" ? new Date().toISOString() : null,
   }));
   const [solved, setSolved] = useState<Set<string>>(() => new Set());
@@ -116,8 +117,9 @@ export function usePreviewSession(initial: PlayPhase): PlayerSession {
       if (solved.has(itemId)) return { kind: "ignored" };
       const correct = key !== undefined && key.stage === player.stage && key.correct === choice;
       if (!correct) {
-        setPlayer((p) => ({ ...p, wrong_count: p.wrong_count + 1 }));
-        return { kind: "wrong" };
+        const added = penaltyForStage(player.stage);
+        setPlayer((p) => ({ ...p, wrong_count: p.wrong_count + 1, penalty_ms: (p.penalty_ms ?? 0) + added }));
+        return { kind: "wrong", penaltyAddedMs: added };
       }
       const next = new Set(solved).add(itemId);
       setSolved(next);

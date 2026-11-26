@@ -1,16 +1,18 @@
 import { noOrphan } from "@/lib/text";
 // Phản hồi sau mỗi lần chọn:
 //   đúng → câu khen ngẫu nhiên (nền xanh lá)
-//   sai  → rung nhẹ + câu khích lệ ngẫu nhiên + "+20s" (nền vàng, KHÔNG dùng đỏ / chê bai)
+//   sai  → rung nhẹ + câu khích lệ ngẫu nhiên + "+20s" (Game 3: "+40s") (nền vàng, KHÔNG dùng đỏ / chê bai)
 import { useCallback, useEffect, useRef, useState } from "react";
 import { pickRandom } from "@/lib/shuffle";
 import type { GameContent } from "@/lib/api/types";
-import { PENALTY_MS, type SubmitOutcome } from "../session";
+import type { SubmitOutcome } from "../session";
 
 interface Toast {
   id: number;
   kind: "correct" | "wrong" | "error";
   text: string;
+  /** Số giây vừa bị phạt (chỉ khi sai) */
+  penaltyS?: number;
 }
 
 /** position "top" khi phần dưới màn hình là nơi người chơi đang bấm (vd. phương án Game 3). */
@@ -26,7 +28,11 @@ export function useFeedback(content: GameContent | null, position: "top" | "bott
       let next: Omit<Toast, "id"> | null = null;
       if (outcome.kind === "correct") next = { kind: "correct", text: pickRandom(content?.messages.praise ?? []) ?? "Chuẩn!" };
       if (outcome.kind === "wrong") {
-        next = { kind: "wrong", text: pickRandom(content?.messages.encourage ?? []) ?? "Thử lại nhé!" };
+        next = {
+          kind: "wrong",
+          text: pickRandom(content?.messages.encourage ?? []) ?? "Thử lại nhé!",
+          penaltyS: outcome.penaltyAddedMs !== undefined ? outcome.penaltyAddedMs / 1000 : undefined,
+        };
         const el = nudgeRef.current;
         if (el) {
           el.classList.remove("animate-nudge");
@@ -56,7 +62,9 @@ export function useFeedback(content: GameContent | null, position: "top" | "bott
       }`}
     >
       {noOrphan(toast.text)}
-      {toast.kind === "wrong" && <span className="ml-2 whitespace-nowrap rounded-lg bg-ink px-2 py-0.5 text-sm text-sun">+{PENALTY_MS / 1000}s</span>}
+      {toast.kind === "wrong" && toast.penaltyS !== undefined && (
+        <span className="ml-2 whitespace-nowrap rounded-lg bg-ink px-2 py-0.5 text-sm text-sun">+{toast.penaltyS}s</span>
+      )}
     </div>
   ) : null;
 

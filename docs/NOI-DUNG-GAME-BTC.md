@@ -1,19 +1,20 @@
 # ĐO ĐỎ ĐỌ NHÁP – Nội dung 3 game (bản gửi BTC duyệt)
 
-> Cập nhật: 26/11/2026 · Bản làm khó hơn sau buổi chơi thử.
-> Nhờ BTC đọc và xác nhận **đáp án** từng phần. Game bắt buộc chọn đúng mới đi tiếp, nên mỗi câu chỉ được có **một đáp án không thể cãi**.
-> Các điểm cần BTC trả lời nằm ở mục **Cần BTC xác nhận** cuối file.
+> Cập nhật: 27/11/2026 · Bản làm khó hơn sau buổi chơi thử. **BTC đã duyệt nội dung và đáp án cả 3 game.**
+> Game bắt buộc chọn đúng mới đi tiếp, nên mỗi câu chỉ có **một đáp án**.
 
 ## Luật chung
 
 | | |
 |---|---|
 | Cấu trúc | 3 game làm lần lượt: **Soi lỗi Profile (10 lỗi) → Lọc thông tin (20 thẻ) → Xử lý tình huống (5 câu)**. Tổng 35 ý. |
-| Chọn sai | **Cộng 20 giây phạt** (trước đây 10 giây). Không khóa, chọn lại được ngay. |
-| Xếp hạng | Thời gian về đích + số lần sai × 20 giây. Thấp hơn đứng trên. |
+| Chọn sai | **Game 1 và Game 2: cộng 20 giây** · **Game 3: cộng 40 giây** mỗi lần sai (trước đây 10 giây cho mọi game). Không khóa, chọn lại được ngay. |
+| Xếp hạng | Thời gian về đích + tổng phạt. Thấp hơn đứng trên. |
 | Kết thúc | Không đếm ngược. MC bấm Kết thúc khi đủ thời gian. |
 
-Phạt tăng lên 20 giây để người chơi không nhấn bừa: nhấn bừa giờ chậm hơn đọc kỹ.
+**Vì sao phạt như vậy:** để nhấn bừa chậm hơn đọc kỹ.
+- **Game 1 và Game 2:** đọc nhanh nên 20 giây là đủ.
+- **Game 3:** 4 phương án dài bằng nhau, đọc kỹ mất khoảng 1 phút mỗi câu. Phạt 20 giây thì chọn bừa vẫn nhanh hơn đọc, nên Game 3 phạt 40 giây.
 
 ---
 
@@ -231,9 +232,11 @@ Các câu của Phần 2 (chuyên môn theo khối ngành) cũng không dùng, v
 
 ---
 
-## Cần BTC xác nhận
+## BTC đã duyệt (27/11/2026)
 
-1. **Game 1:** đồng ý cả 10 lỗi và danh sách dòng không lỗi? Có dòng nào BTC thấy còn tranh cãi không?
-2. **Game 2:** đồng ý 20 thẻ mới và đáp án? Đội kỹ thuật thấy thẻ 7 (điểm yếu "quá cầu toàn") và thẻ 14 (gọi điện hỏi sau 1 ngày) dễ bị cãi nhất, nhờ BTC xem kỹ.
-3. **Game 3:** đồng ý chọn 5 câu trên và bỏ 3 câu gây tranh cãi? Phần tin nhắn chat viết lại có ổn không?
-4. **Phạt sai 20 giây** cho cả 3 game: BTC đồng ý?
+1. **Game 1:** đồng ý 10 lỗi và danh sách dòng không lỗi.
+2. **Game 2:** đồng ý 20 thẻ và đáp án, kể cả thẻ 7 và thẻ 14. Thứ tự thẻ cố định, giống nhau trên mọi máy.
+3. **Game 3:** đồng ý 5 câu, bỏ 3 câu gây tranh cãi, đồng ý phần tin nhắn chat.
+4. **Phạt sai:** Game 1 và Game 2 là 20 giây. Game 3 tăng lên **40 giây** theo đề xuất của đội kỹ thuật, vì với 20 giây thì chọn bừa ở Game 3 vẫn nhanh hơn đọc kỹ.
+
+**MC nhắc trước khi bắt đầu:** không nhắc bài cho nhau. Thẻ Game 2 có cùng thứ tự trên mọi máy, nên đọc to đáp án là người khác chép được.

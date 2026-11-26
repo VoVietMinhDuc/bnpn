@@ -177,7 +177,7 @@ const waitMs = Date.parse(startedAt) - Date.parse(s0.server_now) + 150;
 await sleep(Math.max(0, waitMs));
 
 // ---------------------------------------------------------------------------
-section("Game 1 – Soi lỗi CV");
+section("Game 1 – Soi lỗi Profile");
 let r = await submit(T1, A.stage1.decoys[0], "tap");
 check("Chạm vào chỗ không lỗi => sai, +1 lần sai", r.status === "wrong" && r.wrong_count === 1, r);
 r = await submit(T1, "blank", "tap");
@@ -190,6 +190,7 @@ r = await submit(T1, A.stage1.decoys[1], "tap", ridWrong);
 const r2 = await submit(T1, A.stage1.decoys[1], "tap", ridWrong);
 check("Gửi lại cùng request_id => cùng kết quả, không phạt 2 lần", JSON.stringify(r) === JSON.stringify(r2), [r, r2]);
 check("Số lần sai = 3", (await state(T1)).player.wrong_count === 3);
+check("Game 1: 3 lần sai × 20s = 60s phạt (gửi lại không cộng thêm)", r.penalty_ms === 60000 && (await state(T1)).player.penalty_ms === 60000, r);
 
 r = await submit(T1, A.stage1.errors[0], "tap");
 check("Chạm đúng lỗi => correct", r.status === "correct" && r.correct_count === 1, r);
@@ -203,6 +204,7 @@ check("Xong 10 lỗi => sang Game 2", r.stage_completed === true && r.stage === 
 section("Game 2 – Lọc thông tin");
 r = await submit(T1, A.stage2[0].id, A.stage2[0].wrong);
 check("Bỏ sai rổ => sai", r.status === "wrong" && r.wrong_count === 4, r);
+check("Game 2: sai +20s => tổng 80s", r.penalty_ms === 80000, r);
 r = await submit(T1, A.stage1.errors[0], "tap");
 check("Nộp lại Game 1 khi đang Game 2 => wrong_stage", r.code === "wrong_stage", r);
 r = await submit(T1, "khong-ton-tai", "chuan");
@@ -218,14 +220,15 @@ await submit(T2, A.stage2[0].id, A.stage2[0].answer);
 section("Game 3 – Xử lý tình huống");
 r = await submit(T1, A.stage3[0].id, A.stage3[0].wrongs[0]);
 check("Chọn phương án chưa tối ưu => sai", r.status === "wrong" && r.wrong_count === 5, r);
+check("Game 3: sai +40s => tổng 120s", r.penalty_ms === 120000, r);
 for (const s of A.stage3) r = await submit(T1, s.id, s.answer);
 check("Xong 5 tình huống => về đích", r.finished === true && r.stage === 4 && r.finish_ms > 0, r);
-check("Phạt = 5 lần × 20s", r.penalty_ms === 100000, r);
+check("Phạt = 4 × 20s (Game 1–2) + 1 × 40s (Game 3) = 120s", r.penalty_ms === 120000, r);
 r = await submit(T1, A.stage3[0].id, A.stage3[0].answer);
 check("Đã về đích thì không nộp nữa", r.code === "finished", r);
 
 const sT1 = await state(T1);
-check("get_my_state khôi phục đúng: stage 4, 35 ý, 5 lần sai", sT1.player.stage === 4 && sT1.player.correct_count === 35 && sT1.player.wrong_count === 5 && sT1.solved.length === 35, sT1.player);
+check("get_my_state khôi phục đúng: stage 4, 35 ý, 5 lần sai, phạt 120s", sT1.player.stage === 4 && sT1.player.correct_count === 35 && sT1.player.wrong_count === 5 && sT1.player.penalty_ms === 120000 && sT1.solved.length === 35, sT1.player);
 
 // ---------------------------------------------------------------------------
 section("Màn hình Host");
@@ -236,7 +239,7 @@ check("Theo trường đúng", d.by_school.FPT === 1 && d.by_school.Swinburne ==
 check("Theo chặng: 1 về đích, 1 ở Game 2, 1 ở Game 1", d.by_stage["4"] === 1 && d.by_stage["2"] === 1 && d.by_stage["1"] === 1, d.by_stage);
 check("Top 1 là người đã về đích", d.top[0].name === "Người Chơi A" && d.top[0].finished === true, d.top[0]);
 check("Top 2 là người làm nhiều ý hơn", d.top[1].name === "Người Chơi B", d.top[1]);
-check("rank_ms = thời gian + phạt (5 lần × 20s)", d.top[0].rank_ms === d.top[0].elapsed_ms + 100000 && d.top[0].penalty_ms === 100000, d.top[0]);
+check("rank_ms = thời gian + phạt (4 × 20s + 1 × 40s)", d.top[0].rank_ms === d.top[0].elapsed_ms + 120000 && d.top[0].penalty_ms === 120000, d.top[0]);
 const kinds = d.events.map((e) => e.kind + (e.stage ?? ""));
 check("Feed có các mốc sang chặng và về đích", kinds.includes("stage2") && kinds.includes("stage3") && kinds.includes("finish"), kinds);
 const lastId = d.events.at(-1).id;

@@ -53,7 +53,7 @@ export function LobbyScreen({ session }: { session: PlayerSession }) {
           ))}
         </ol>
         <p className="mt-4 rounded-xl bg-sky/40 px-3 py-2 text-sm">
-          Chọn sai vẫn sửa lại được, nhưng mỗi lần sai bị <b>cộng thêm 20 giây</b>, nên đọc kỹ rồi hẵng chọn! Ai làm đúng đủ 35 ý với thời gian ngắn nhất sẽ thắng.
+          Chọn sai vẫn sửa lại được, nhưng mỗi lần sai bị <b>cộng thêm 20 giây</b> (Game 3: <b>40 giây</b>), nên đọc kỹ rồi hẵng chọn! Ai làm đúng đủ 35 ý với thời gian ngắn nhất sẽ thắng.
         </p>
       </section>
 

@@ -2,12 +2,12 @@ import { noOrphan } from "@/lib/text";
 import { formatClock } from "@/lib/clock";
 import { Logo } from "@/shared/components/Logo";
 import { Mascot } from "@/shared/components/Mascot";
-import { PENALTY_MS, type PlayerSession } from "../session";
+import { totalPenaltyMs, type PlayerSession } from "../session";
 
 export function FinishedScreen({ session }: { session: PlayerSession }) {
   const wrong = session.player?.wrong_count ?? 0;
   const raw = session.finishMs;
-  const penalty = wrong * PENALTY_MS;
+  const penalty = totalPenaltyMs(session.player); // tổng phạt theo server (Game 1–2: 20s, Game 3: 40s mỗi lần sai)
   return (
     <main className="min-h-screen-safe px-safe py-safe mx-auto flex w-full max-w-md flex-col items-center justify-center gap-5 text-center">
       <div className="flex items-center justify-center gap-2">
@@ -19,7 +19,7 @@ export function FinishedScreen({ session }: { session: PlayerSession }) {
 
       <dl className="w-full rounded-2xl border-2 border-ink bg-paper p-4 text-ink shadow-sticker">
         <Row label="Thời gian làm bài" value={raw !== null ? formatClock(raw) : "--:--"} />
-        <Row label={`Phạt (${wrong} lần sai × ${PENALTY_MS / 1000}s)`} value={`+${penalty / 1000}s`} />
+        <Row label={`Phạt (${wrong} lần sai)`} value={`+${penalty / 1000}s`} />
         <div className="mt-3 border-t-2 border-dashed border-ink/30 pt-3">
           <Row label="Tổng thời gian xếp hạng" value={raw !== null ? formatClock(raw + penalty) : "--:--"} big />
         </div>

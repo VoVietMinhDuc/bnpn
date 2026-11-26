@@ -1,15 +1,16 @@
 import { formatClock } from "@/lib/clock";
 import { useNow } from "@/shared/hooks/useNow";
-import { PENALTY_MS, TOTAL_ITEMS, type PlayerSession } from "../session";
+import { TOTAL_ITEMS, totalPenaltyMs, type PlayerSession } from "../session";
 
 const STAGE_NAMES = { 1: "Soi lỗi Profile", 2: "Lọc thông tin", 3: "Xử lý tình huống" } as const;
 
-/** Thanh trên cùng khi chơi: chặng, đồng hồ đếm lên, tiến độ 35 ý, số lần sai (+20s mỗi lần). */
+/** Thanh trên cùng khi chơi: chặng, đồng hồ đếm lên, tiến độ 35 ý, số lần sai + tổng phạt (theo server). */
 export function GameHeader({ session, stage }: { session: PlayerSession; stage: 1 | 2 | 3 }) {
   useNow(500);
   const p = session.player;
   const correct = p?.correct_count ?? 0;
   const wrong = p?.wrong_count ?? 0;
+  const penaltyS = totalPenaltyMs(p) / 1000;
   return (
     <header className="px-safe sticky top-0 z-20 border-b-2 border-ink bg-brand/95 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 backdrop-blur">
       <div className="mx-auto flex max-w-xl items-center justify-between gap-2">
@@ -26,7 +27,7 @@ export function GameHeader({ session, stage }: { session: PlayerSession; stage: 
           </p>
           <p className={`text-xs tabular-nums ${wrong ? "text-blush" : "opacity-70"}`}>
             Sai {wrong}
-            {wrong ? ` · +${(wrong * PENALTY_MS) / 1000}s` : ""}
+            {wrong ? ` · +${penaltyS}s` : ""}
           </p>
         </div>
       </div>

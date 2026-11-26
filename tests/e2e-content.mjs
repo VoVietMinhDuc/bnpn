@@ -20,7 +20,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = 5183;
 const BASE = `http://127.0.0.1:${PORT}`;
 const KEY = loadHostKey();
-const PENALTY_S = 20;
+// Phạt mỗi lần sai theo game (giây) – khớp private.penalty_ms_for_stage (migration 009)
+const PENALTY_S = { 1: 20, 2: 20, 3: 40 };
 const shotDir = join(root, "tests", "screens-content");
 mkdirSync(shotDir, { recursive: true });
 
@@ -113,6 +114,7 @@ for (const dev of DEVICES) {
   page.on("pageerror", (e) => jsErrors.push(e.message));
   const name = `Content ${dev.name}`;
   let wrong = 0;
+  let pen = 0; // tổng phạt dự kiến (giây), cộng theo game của từng lần sai
   let n = 0;
   try {
     await rpc("reset_game", { p_key: KEY, p_confirm: "RESET" });
@@ -130,7 +132,7 @@ for (const dev of DEVICES) {
     await page.getByRole("button", { name: "Vào phòng" }).click();
     await page.getByText("Đã vào phòng! Chờ MC bắt đầu nhé…").waitFor({ timeout: 10000 });
     const lobby = await page.locator("main").innerText();
-    check("Phòng chờ: luật ghi phạt 20 giây, tên chặng 'Soi lỗi Profile'", lobby.includes("cộng thêm 20 giây") && lobby.includes("Soi lỗi Profile"));
+    check("Phòng chờ: luật ghi phạt 20 giây (Game 3: 40 giây), tên chặng 'Soi lỗi Profile'", lobby.includes("cộng thêm 20 giây") && lobby.includes("Game 3: 40 giây") && lobby.includes("Soi lỗi Profile"), lobby.slice(0, 400));
     check("Phòng chờ: không tràn ngang", await noHScroll(page));
 
     await rpc("start_game", { p_key: KEY, p_countdown_sec: 3 });
@@ -149,14 +151,16 @@ for (const dev of DEVICES) {
     for (const s of segs.filter((x) => !x.isError)) {
       await page.getByRole("button", { name: shown(s.text), exact: true }).click();
       await waitWrong(page, ++wrong);
+      pen += PENALTY_S[1];
     }
-    check(`Spam: chạm hết ${wrong} dòng không lỗi → Sai ${wrong} · +${wrong * PENALTY_S}s`, (await header(page)).includes(`+${wrong * PENALTY_S}s`), await header(page));
+    check(`Spam: chạm hết ${wrong} dòng không lỗi → Sai ${wrong} · +${pen}s (20s mỗi lần)`, (await header(page)).includes(`+${pen}s`), await header(page));
     // Chạm vùng trống trên tờ Profile
     // Chạm lề trống DƯỚI CÙNG giữa tờ Profile (Playwright tự cuộn tới). Không dùng góc trên: khi trang
     // đang cuộn, góc trên có thể nằm dưới thanh tiêu đề dính (sticky) => cú chạm rơi vào thanh tiêu đề.
     const box = await page.locator("article").boundingBox();
     await page.locator("article").click({ position: { x: box.width / 2, y: box.height - 6 } });
     await waitWrong(page, ++wrong);
+    pen += PENALTY_S[1];
     check("Chạm vùng trống → cũng tính sai", true);
 
     for (const s of segs.filter((x) => x.isError)) {
@@ -210,7 +214,9 @@ for (const dev of DEVICES) {
         await page.waitForTimeout(1200);
         const got = Number((await header(page)).match(/Sai (\d+)/)?.[1] ?? -1);
         check("Chạm dồn dập 5 lần vào nút sai → không kẹt, phần lớn cú chạm bị chặn", got >= wrong + 1 && got <= wrong + 3, `${got - wrong} lần bị tính`);
+        pen += (got - wrong) * PENALTY_S[2];
         wrong = got;
+        check(`Game 2: thanh trên khớp tổng phạt +${pen}s`, (await header(page)).includes(`+${pen}s`), await header(page));
         check("Thẻ vẫn giữ nguyên sau khi chọn sai", (await cardText()) === t);
       }
       if (i === 1) {
@@ -240,6 +246,7 @@ for (const dev of DEVICES) {
     await page.getByText("Xử lý tình huống").first().waitFor({ timeout: 10000 });
     const options = page.locator("section[aria-label='Chọn câu trả lời'] button");
     const cut3 = [];
+    const pen3 = []; // lệch phạt ở Game 3 (nếu có)
     for (let i = 0; i < scenarios.length; i++) {
       const sc = scenarios[i];
       await page.getByText(sc.messages[0]).waitFor({ timeout: 10000 });
@@ -252,20 +259,28 @@ for (const dev of DEVICES) {
         const b = options.filter({ hasText: o.text.slice(0, 60) });
         await b.click();
         await waitWrong(page, ++wrong);
+        pen += PENALTY_S[3];
         if (!(await b.isDisabled())) cut3.push(`${sc.id}: phương án sai chưa bị mờ`);
+        const h = await header(page);
+        if (!h.includes(`+${pen}s`)) pen3.push(`${sc.id}: thanh trên "${h.replace(/\s+/g, " ")}" ≠ +${pen}s`);
+      }
+      if (i === 0) {
+        const toast = await page.getByRole("status").innerText().catch(() => "");
+        if (!toast.includes("+40s")) pen3.push(`câu khích lệ Game 3 không ghi +40s: "${toast}"`);
       }
       await options.filter({ hasText: sc.options.find((o) => o.correct).text.slice(0, 60) }).click();
       n++;
       if (i < scenarios.length - 1) await waitProgress(page, n);
     }
     check("Game 3: tin nhắn + 4 phương án hiển thị trọn, phương án sai bị mờ sau khi chọn", cut3.length === 0, cut3.join(" | "));
+    check("Game 3: mỗi lần sai +40s, câu khích lệ ghi +40s, thanh trên khớp tổng", pen3.length === 0, pen3.join(" | "));
 
     // ---- Về đích ------------------------------------------------------------------
     await page.getByRole("heading", { name: "VỀ ĐÍCH!", exact: true }).waitFor({ timeout: 10000 });
     const fin = await page.locator("main").innerText();
-    check(`Màn về đích: "${wrong} lần sai × 20s" = +${wrong * PENALTY_S}s`, fin.includes(`${wrong} lần sai × 20s`) && fin.includes(`+${wrong * PENALTY_S}s`), fin.slice(0, 200));
+    check(`Màn về đích: "${wrong} lần sai" = +${pen}s`, fin.includes(`${wrong} lần sai`) && fin.includes(`+${pen}s`), fin.slice(0, 200));
     const res = (await rpc("get_final_results", { p_key: KEY })).results.find((r) => r.name === name);
-    check(`DB: 35 đúng, ${wrong} sai, phạt ${wrong * PENALTY_S}s`, res?.correct_count === 35 && res?.wrong_count === wrong && res?.penalty_ms === wrong * PENALTY_S * 1000, JSON.stringify(res));
+    check(`DB: 35 đúng, ${wrong} sai, phạt ${pen}s (Game 1–2: 20s, Game 3: 40s mỗi lần)`, res?.correct_count === 35 && res?.wrong_count === wrong && res?.penalty_ms === pen * 1000, JSON.stringify(res));
     check("DB: thời gian xếp hạng = thời gian về đích + phạt", res && res.rank_ms === res.elapsed_ms + res.penalty_ms, JSON.stringify(res));
     const shownTotal = fin.match(/Tổng thời gian xếp hạng\s*(\d\d:\d\d)/)?.[1];
     const sec = shownTotal ? Number(shownTotal.slice(0, 2)) * 60 + Number(shownTotal.slice(3)) : -1;

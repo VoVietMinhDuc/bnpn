@@ -27,7 +27,10 @@ Bổ sung/ghi đè lên `resources/requirements/[BNPN] GAME.md`.
 ## Chọn sai
 - Áp dụng ở cả 3 chặng. Ở Game 1, chạm vào chỗ không phải lỗi (chạm trượt) cũng tính là sai.
 - Mỗi lần sai:
-  - **cộng 20 giây phạt** vào thời gian xếp hạng (26/11/2026: tăng từ 10s vì chơi thử thấy nhấn bừa rẻ hơn đọc kỹ; mức phạt nằm ở `private.penalty_ms()`, migration 008);
+  - **cộng phạt vào thời gian xếp hạng: Game 1 và Game 2 = 20 giây, Game 3 = 40 giây** mỗi lần sai.
+    - 26/11/2026: tăng từ 10s lên 20s vì chơi thử thấy nhấn bừa rẻ hơn đọc kỹ.
+    - 27/11/2026: Game 3 lên 40s vì 4 phương án dài, đọc mất ~1 phút/câu, nên 20s vẫn lợi cho người chọn bừa.
+    - Server cộng dồn vào `players.penalty_ms` lúc chấm. Mức phạt nằm ở `private.penalty_ms_for_stage()` (migration 009).
   - **không khóa thao tác**, chọn lại được ngay;
   - hiện ngẫu nhiên một câu khích lệ.
 - Đây là thay đổi so với đặc tả gốc (đặc tả ghi khóa 5 giây).
@@ -41,8 +44,8 @@ Bổ sung/ghi đè lên `resources/requirements/[BNPN] GAME.md`.
 - Khi Host bấm Kết thúc: mọi máy khóa thao tác, kết quả được chốt và LED hiện Top 3.
 
 ## Xếp hạng
-1. Người đã về đích (đủ 35 ý): xếp theo `thời gian về đích + số lần sai × 20s`, thấp hơn đứng trên.
-2. Người chưa về đích lúc Host bấm Kết thúc: xếp sau toàn bộ người đã về đích, theo số ý đúng giảm dần. Bằng số ý thì so `thời điểm đạt mốc đó + số lần sai × 20s`.
+1. Người đã về đích (đủ 35 ý): xếp theo `thời gian về đích + tổng phạt`, thấp hơn đứng trên.
+2. Người chưa về đích lúc Host bấm Kết thúc: xếp sau toàn bộ người đã về đích, theo số ý đúng giảm dần. Bằng số ý thì so `thời điểm đạt mốc đó + tổng phạt`.
 3. Mọi mốc thời gian do server ghi (`now()` của DB), tính đến mili-giây.
 
 ## Dữ liệu

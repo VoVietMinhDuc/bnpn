@@ -9,6 +9,8 @@ export interface SubmitOutcome {
   kind: FeedbackKind | "ignored" | "error";
   stageCompleted?: boolean;
   finished?: boolean;
+  /** Khi sai: số ms vừa bị phạt (theo game đang chơi) để hiện "+20s" / "+40s" */
+  penaltyAddedMs?: number;
 }
 
 export interface PlayerSession {
@@ -51,6 +53,13 @@ export interface LastJoin {
 }
 
 export const TOTAL_ITEMS = 35;
-/** Phạt mỗi lần sai. Phải khớp private.penalty_ms() trên server (migration 008). */
-export const PENALTY_MS = 20_000;
+/**
+ * Phạt mỗi lần sai theo game (ms). Phải khớp private.penalty_ms_for_stage() trên server (migration 009).
+ * Chỉ dùng để HIỆN "+Ns" lúc vừa sai; tổng phạt luôn lấy từ server (player.penalty_ms).
+ */
+export const PENALTY_MS_BY_STAGE: Readonly<Record<1 | 2 | 3, number>> = { 1: 20_000, 2: 20_000, 3: 40_000 };
+export const penaltyForStage = (stage: number) => PENALTY_MS_BY_STAGE[stage as 1 | 2 | 3] ?? 20_000;
+
+/** Tổng phạt của người chơi. DB chưa chạy migration 009 thì chưa có penalty_ms => tạm tính số lần sai × 20s. */
+export const totalPenaltyMs = (p: PlayerState | null | undefined) => (p ? (p.penalty_ms ?? p.wrong_count * 20_000) : 0);
 export const SCHOOLS = ["Greenwich", "FPT", "Swinburne"] as const;
