@@ -1,9 +1,13 @@
 import type { ComponentPropsWithRef } from "react";
 
-type Variant = "primary" | "lime" | "sky" | "paper" | "ghost";
+export type ButtonVariant = "primary" | "danger" | "lime" | "sky" | "paper" | "ghost";
+type Variant = ButtonVariant;
 
 const VARIANTS: Record<Variant, string> = {
+  /** Vàng (sun) – vd. BẮT ĐẦU */
   primary: "bg-sun text-ink border-ink shadow-sticker",
+  /** Đỏ thương hiệu (dodo) chữ trắng – hành động dừng / không quay lại được, vd. KẾT THÚC */
+  danger: "bg-dodo text-paper border-ink shadow-sticker",
   lime: "bg-lime text-ink border-ink shadow-sticker",
   sky: "bg-sky text-ink border-ink shadow-sticker",
   paper: "bg-paper text-ink border-ink shadow-sticker",

@@ -137,6 +137,17 @@ try {
   console.log("Bắt đầu");
   const startBtn = host.getByRole("button", { name: "BẮT ĐẦU" });
   const dlg = (page) => page.getByRole("dialog");
+  // Màu nút (yêu cầu BTC): BẮT ĐẦU vàng (sun), KẾT THÚC đỏ thương hiệu (dodo) chữ trắng
+  const SUN = "rgb(251, 240, 80)";
+  const DODO = "rgb(238, 27, 34)";
+  const WHITE = "rgb(255, 255, 255)";
+  const colors = (loc) => loc.evaluate((el) => ({ bg: getComputedStyle(el).backgroundColor, fg: getComputedStyle(el).color }));
+  check("LED: nút BẮT ĐẦU màu vàng", (await colors(startBtn)).bg === SUN, JSON.stringify(await colors(startBtn)));
+  await startBtn.click();
+  await dlg(host).getByText("Bắt đầu cuộc thi?").waitFor({ timeout: 3000 });
+  check("Popup Bắt đầu: nút xác nhận màu vàng", (await colors(dlg(host).getByRole("button", { name: "Bắt đầu" }))).bg === SUN);
+  await dlg(host).getByRole("button", { name: "Hủy" }).click();
+  await sleep(500);
   await startBtn.click();
   await dlg(host).getByText("Bắt đầu cuộc thi?").waitFor({ timeout: 3000 });
   check("Bấm BẮT ĐẦU → hiện popup xác nhận (có số người trong phòng)", (await dlg(host).innerText()).includes("3 người"));
@@ -149,6 +160,10 @@ try {
   check("Xác nhận → bắt đầu, LED đếm ngược", (await status()) === "running");
   await host.getByText("Bảng tạm – Top 10").waitFor({ timeout: 10000 });
   check("Hết đếm ngược → màn hình đang thi", true);
+  {
+    const c = await colors(host.getByRole("button", { name: "KẾT THÚC" }));
+    check("LED: nút KẾT THÚC đỏ, chữ trắng", c.bg === DODO && c.fg === WHITE, JSON.stringify(c));
+  }
 
   // ---- Người chơi ghi điểm ------------------------------------------------------
   console.log("Đang thi");
@@ -191,8 +206,17 @@ try {
   check("Popup xác nhận → đổi mã thành công (7777)", (await rpc("get_room_code", { p_key: KEY })).room_code === "7777");
   await rpc("set_room_code", { p_key: KEY, p_code: ROOM }); // trả lại mã ban đầu
 
+  {
+    const s = await colors(ctl.getByRole("button", { name: /BẮT ĐẦU/ }));
+    const e = await colors(ctl.getByRole("button", { name: "KẾT THÚC" }));
+    check("/control: BẮT ĐẦU vàng · KẾT THÚC đỏ chữ trắng", s.bg === SUN && e.bg === DODO && e.fg === WHITE, JSON.stringify({ s, e }));
+  }
   await ctl.getByRole("button", { name: "KẾT THÚC" }).click();
   await dlg(ctl).getByText("Kết thúc cuộc thi?").waitFor({ timeout: 3000 });
+  {
+    const c = await colors(dlg(ctl).getByRole("button", { name: "Kết thúc" }));
+    check("Popup Kết thúc: nút xác nhận đỏ chữ trắng", c.bg === DODO && c.fg === WHITE, JSON.stringify(c));
+  }
   await dlg(ctl).getByRole("button", { name: "Kết thúc" }).click();
   await ctl.getByText("Đã kết thúc.").waitFor({ timeout: 5000 });
   check("/control: bấm KẾT THÚC → popup → xác nhận → kết thúc", (await status()) === "ended");

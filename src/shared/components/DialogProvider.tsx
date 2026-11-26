@@ -5,12 +5,14 @@
 // Esc / bấm ra ngoài = hủy, Enter = đồng ý (khi hợp lệ). Dùng chung cho /control (điện thoại) và /host (LED).
 
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
-import { Button } from "./Button";
+import { Button, type ButtonVariant } from "./Button";
 
 interface BaseOpts {
   title: string;
   message?: ReactNode;
   confirmLabel?: string;
+  /** Màu nút xác nhận, mặc định vàng ("primary"). "danger" = đỏ chữ trắng (vd. Kết thúc). */
+  confirmVariant?: Extract<ButtonVariant, "primary" | "danger">;
   cancelLabel?: string;
 }
 export interface PromptOpts extends BaseOpts {
@@ -138,7 +140,7 @@ function DialogView({ req, close }: { req: Request; close: () => void }) {
           <Button variant="paper" onClick={cancel} className="min-h-11 py-2 text-base">
             {req.opts.cancelLabel ?? "Hủy"}
           </Button>
-          <Button autoFocus={!isPrompt} variant="primary" onClick={ok} disabled={!canConfirm} className="min-h-11 py-2 text-base">
+          <Button autoFocus={!isPrompt} variant={req.opts.confirmVariant ?? "primary"} onClick={ok} disabled={!canConfirm} className="min-h-11 py-2 text-base">
             {req.opts.confirmLabel ?? "Đồng ý"}
           </Button>
         </div>

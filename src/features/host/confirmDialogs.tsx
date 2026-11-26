@@ -19,6 +19,7 @@ export const confirmEnd = (dialog: Dialog) =>
     title: "Kết thúc cuộc thi?",
     message: "Mọi điện thoại sẽ khóa thao tác và kết quả được chốt. Không thể tiếp tục lại.",
     confirmLabel: "Kết thúc",
+    confirmVariant: "danger",
   });
 
 /** Trả về true nếu người dùng đã gõ RESET và bấm xác nhận. */

@@ -185,11 +185,13 @@ for (const dev of DEVICES) {
         const t = el && getComputedStyle(el).transform;
         return t === "none" || t === "matrix(1, 0, 0, 1, 0, 0)";
       }, null, { timeout: 5000 });
+    const seen = [];
     for (let i = 0; i < 20; i++) {
       await settled();
       const t = await cardText();
       const c = cards.find((x) => norm(x.text) === t);
       if (!c) throw new Error(`Thẻ lạ: ${t}`);
+      seen.push(c.id);
       cutCards.push(...(await clipped(page, "[role=group], [role=group] p")));
       if (!(await noHScroll(page))) cutCards.push(`tràn ngang: ${t.slice(0, 30)}`);
       if (t.length > longest.len) {
@@ -228,6 +230,8 @@ for (const dev of DEVICES) {
       }
       await waitProgress(page, ++n);
     }
+    // Mọi máy cùng 1 thứ tự = đúng thứ tự file đề (test chạy 2 máy, 2 trình duyệt, 2 tài khoản khác nhau)
+    check("Game 2: 20 thẻ hiện ĐÚNG thứ tự file đề (giống nhau trên mọi máy)", seen.join() === cards.map((x) => x.id).join(), seen.join());
     check("Game 2: mọi thẻ hiển thị trọn trên màn hình nhỏ (khi thẻ đứng yên)", cutCards.length === 0, cutCards.join(" | "));
     check("Game 2: vuốt / thẻ bay ra KHÔNG làm trang rộng ra (không lắc ngang trên iPhone)", sideScroll.length === 0, sideScroll.join(" | "));
 

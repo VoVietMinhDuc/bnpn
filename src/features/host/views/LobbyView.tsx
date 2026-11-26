@@ -60,7 +60,7 @@ export function LobbyView({ host, onStart }: { host: HostController; onStart: ()
 
         <div className="flex items-end justify-between">
           <Mascot pose="wave" label="Đo Đỏ vẫy tay chào" className="-my-[1rem] w-[8rem]" />
-          <Button variant="lime" onClick={onStart} disabled={!d?.total_players} className="px-[2rem] py-[0.75rem] font-display text-[1.75rem]">
+          <Button variant="primary" onClick={onStart} disabled={!d?.total_players} className="px-[2rem] py-[0.75rem] font-display text-[1.75rem]">
             BẮT ĐẦU
           </Button>
         </div>

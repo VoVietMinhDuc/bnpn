@@ -82,7 +82,7 @@ export function RunningView({ host, onEnd }: { host: HostController; onEnd: () =
           </div>
           <div className="flex items-center justify-between gap-[1rem]">
             <p className="text-[1.25rem]">{d?.total_players ?? 0} người chơi</p>
-            <Button variant="paper" onClick={onEnd} className="font-display text-[1.25rem]">
+            <Button variant="danger" onClick={onEnd} className="font-display text-[1.25rem]">
               KẾT THÚC
             </Button>
           </div>

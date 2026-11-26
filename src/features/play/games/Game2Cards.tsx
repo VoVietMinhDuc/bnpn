@@ -1,11 +1,11 @@
 import { noOrphan } from "@/lib/text";
 // Game 2 – Lọc thông tin.
-// Mỗi lần 1 thẻ (thứ tự xáo theo người chơi, cố định qua F5).
+// Mỗi lần 1 thẻ, theo ĐÚNG thứ tự server trả (seed/game2-cards.json) – giống nhau trên mọi máy
+// để MC / BTC nói "thẻ số N" là cả phòng cùng hiểu. Thứ tự đã được trộn sẵn trong file đề.
 // Vuốt PHẢI = Chuẩn, vuốt TRÁI = Nhiễu, hoặc bấm 2 nút bên dưới.
 // Sai → thẻ bật về chỗ cũ + rung + câu khích lệ; chọn lại tới khi đúng.
 
-import { useMemo, useRef, useState, type PointerEvent } from "react";
-import { seededShuffle } from "@/lib/shuffle";
+import { useRef, useState, type PointerEvent } from "react";
 import { Button } from "@/shared/components/Button";
 import { GameHeader } from "../components/GameHeader";
 import { useFeedback } from "../components/useFeedback";
@@ -16,8 +16,7 @@ const SWIPE_PX = 90;
 export function Game2Cards({ session }: { session: PlayerSession }) {
   const g = session.content?.game2;
   const { show, view, nudgeRef } = useFeedback(session.content);
-  const order = useMemo(() => (g ? seededShuffle(g.cards, session.seed, "game2") : []), [g, session.seed]);
-  const remaining = order.filter((c) => !session.solved.has(c.id));
+  const remaining = (g?.cards ?? []).filter((c) => !session.solved.has(c.id));
   const card = remaining[0];
 
   const [dx, setDx] = useState(0);

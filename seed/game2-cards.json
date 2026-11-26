@@ -1,30 +1,30 @@
 {
-  "_note": "Game 2 – Lọc thông tin. 20 thẻ, client xáo thứ tự. answer: 'chuan' | 'nhieu'. Trường 'answer' KHÔNG gửi xuống client. Bản khó (26/11/2026): thẻ Nhiễu nghe hợp lý / 'chủ động'; không dùng từ tuyệt đối (duy nhất, càng… càng, kiểu gì cũng…) để không đoán được theo câu chữ; không lặp thẻ bản chơi thử và 10 thẻ nam châm offline. Dùng chữ 'Profile' thay cho 'CV' (yêu cầu BTC). Tỉ lệ 9 Chuẩn / 11 Nhiễu.",
+  "_note": "Game 2 – Lọc thông tin. 20 thẻ hiện ĐÚNG THỨ TỰ trong file này, giống nhau trên mọi máy (yêu cầu BTC, 27/11/2026); id c01…c20 = số thứ tự trên màn hình. Thứ tự đã trộn sẵn: không theo quy luật Chuẩn/Nhiễu, không quá 3 thẻ cùng loại liền nhau, thẻ cùng chủ đề (JD, cuối buổi phỏng vấn) đặt xa nhau. answer: 'chuan' | 'nhieu', KHÔNG gửi xuống client. Bản khó: thẻ Nhiễu nghe hợp lý / 'chủ động'; không dùng từ tuyệt đối; không lặp thẻ bản chơi thử và 10 thẻ nam châm offline. Dùng chữ 'Profile' thay cho 'CV'. Tỉ lệ 9 Chuẩn / 11 Nhiễu.",
   "game": 2,
   "bins": [
     { "id": "chuan", "label": "Chuẩn" },
     { "id": "nhieu", "label": "Nhiễu" }
   ],
   "cards": [
-    { "id": "c01", "text": "Profile một trang là đủ với sinh viên chưa có nhiều kinh nghiệm.", "answer": "chuan" },
-    { "id": "c02", "text": "Nên liệt kê mọi phần mềm từng dùng qua để Profile trông phong phú hơn.", "answer": "nhieu" },
+    { "id": "c01", "text": "Phỏng vấn nhóm thì nên nói thật nhiều để lấn át các ứng viên khác.", "answer": "nhieu" },
+    { "id": "c02", "text": "Profile một trang là đủ với sinh viên chưa có nhiều kinh nghiệm.", "answer": "chuan" },
     { "id": "c03", "text": "Chưa đáp ứng đủ mọi yêu cầu trong JD thì chưa nên nộp hồ sơ.", "answer": "nhieu" },
-    { "id": "c04", "text": "Khi không biết câu trả lời, có thể thừa nhận và nói cách mình sẽ tìm hiểu.", "answer": "chuan" },
-    { "id": "c05", "text": "Khi được hỏi điểm yếu, nên lấy một điểm mạnh để nói tránh, như \"Em quá cầu toàn\".", "answer": "nhieu" },
-    { "id": "c06", "text": "Nên dùng đúng các từ khóa trong JD khi mô tả kinh nghiệm của mình.", "answer": "chuan" },
-    { "id": "c07", "text": "Phỏng vấn nhóm thì nên nói thật nhiều để lấn át các ứng viên khác.", "answer": "nhieu" },
-    { "id": "c08", "text": "Trước giờ phỏng vấn online, nên thử camera, micro và đường truyền mạng.", "answer": "chuan" },
-    { "id": "c09", "text": "Nộp Profile được một ngày chưa thấy phản hồi thì nên gọi điện hỏi ngay.", "answer": "nhieu" },
-    { "id": "c10", "text": "Email ứng tuyển nên có tiêu đề rõ ràng, ghi vị trí và họ tên.", "answer": "chuan" },
+    { "id": "c04", "text": "Gửi Profile dạng PNG cho nhanh, nhà tuyển dụng vẫn đọc được.", "answer": "nhieu" },
+    { "id": "c05", "text": "Trước giờ phỏng vấn online, nên thử camera, micro và đường truyền mạng.", "answer": "chuan" },
+    { "id": "c06", "text": "Kinh nghiệm trong Profile nên xếp từ gần nhất đến xa nhất.", "answer": "chuan" },
+    { "id": "c07", "text": "Khi được hỏi điểm yếu, nên lấy một điểm mạnh để nói tránh, như \"Em quá cầu toàn\".", "answer": "nhieu" },
+    { "id": "c08", "text": "Cuối buổi phỏng vấn, có thể hỏi khi nào sẽ có kết quả.", "answer": "chuan" },
+    { "id": "c09", "text": "Nên liệt kê mọi phần mềm từng dùng qua để Profile trông phong phú hơn.", "answer": "nhieu" },
+    { "id": "c10", "text": "Muốn từ chối lời mời phỏng vấn thì cứ im luôn, không cần trả lời.", "answer": "nhieu" },
     { "id": "c11", "text": "Thực tập ở công ty nhỏ, ít tên tuổi thì không nên ghi vào Profile.", "answer": "nhieu" },
-    { "id": "c12", "text": "Cuối buổi phỏng vấn, có thể hỏi khi nào sẽ có kết quả.", "answer": "chuan" },
-    { "id": "c13", "text": "Thư xin việc chỉ cần lấy một mẫu trên mạng rồi đổi tên công ty.", "answer": "nhieu" },
-    { "id": "c14", "text": "Kinh nghiệm trong Profile nên xếp từ gần nhất đến xa nhất.", "answer": "chuan" },
-    { "id": "c15", "text": "Nhà tuyển dụng ít đọc phần mục tiêu nghề nghiệp nên viết qua loa cũng được.", "answer": "nhieu" },
-    { "id": "c16", "text": "Muốn từ chối lời mời phỏng vấn thì cứ im luôn, không cần trả lời.", "answer": "nhieu" },
-    { "id": "c17", "text": "Gửi Profile dạng PNG cho nhanh, nhà tuyển dụng vẫn đọc được.", "answer": "nhieu" },
+    { "id": "c12", "text": "Nên dùng đúng các từ khóa trong JD khi mô tả kinh nghiệm của mình.", "answer": "chuan" },
+    { "id": "c13", "text": "Trước khi gửi, nên kiểm tra link portfolio đã mở quyền cho người ngoài xem chưa.", "answer": "chuan" },
+    { "id": "c14", "text": "Nộp Profile được một ngày chưa thấy phản hồi thì nên gọi điện hỏi ngay.", "answer": "nhieu" },
+    { "id": "c15", "text": "Khi không biết câu trả lời, có thể thừa nhận và nói cách mình sẽ tìm hiểu.", "answer": "chuan" },
+    { "id": "c16", "text": "Thư xin việc chỉ cần lấy một mẫu trên mạng rồi đổi tên công ty.", "answer": "nhieu" },
+    { "id": "c17", "text": "Nói mình thích mọi mảng, làm gì cũng được sẽ cho thấy sự linh hoạt.", "answer": "nhieu" },
     { "id": "c18", "text": "Cuối buổi phỏng vấn nên hỏi lại 1–2 câu về công việc hoặc đội nhóm.", "answer": "chuan" },
-    { "id": "c19", "text": "Nói mình thích mọi mảng, làm gì cũng được sẽ cho thấy sự linh hoạt.", "answer": "nhieu" },
-    { "id": "c20", "text": "Trước khi gửi, nên kiểm tra link portfolio đã mở quyền cho người ngoài xem chưa.", "answer": "chuan" }
+    { "id": "c19", "text": "Nhà tuyển dụng ít đọc phần mục tiêu nghề nghiệp nên viết qua loa cũng được.", "answer": "nhieu" },
+    { "id": "c20", "text": "Email ứng tuyển nên có tiêu đề rõ ràng, ghi vị trí và họ tên.", "answer": "chuan" }
   ]
 }

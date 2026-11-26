@@ -60,7 +60,7 @@ function Control({ hostKey, logout }: { hostKey: string; logout: () => void }) {
 
       <div className="flex flex-col gap-3">
         <Button
-          variant="lime"
+          variant="primary"
           className="font-display text-xl"
           disabled={host.phase !== "lobby" || !d?.total_players}
           onClick={async () => {
@@ -70,7 +70,7 @@ function Control({ hostKey, logout }: { hostKey: string; logout: () => void }) {
           BẮT ĐẦU
         </Button>
         <Button
-          variant="paper"
+          variant="danger"
           className="font-display text-xl"
           disabled={host.phase !== "running" && host.phase !== "countdown"}
           onClick={async () => {

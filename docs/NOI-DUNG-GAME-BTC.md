@@ -98,7 +98,9 @@ Các dòng này cố ý trông đáng ngờ để thử độ cẩn thận. Ch�
 
 ## GAME 2 – Lọc thông tin
 
-Người chơi vuốt từng thẻ vào rổ **Chuẩn** (lời khuyên đúng) hoặc **Nhiễu** (lời khuyên sai). Thứ tự thẻ được xáo ngẫu nhiên.
+Người chơi vuốt từng thẻ vào rổ **Chuẩn** (lời khuyên đúng) hoặc **Nhiễu** (lời khuyên sai).
+
+**Thứ tự thẻ giống nhau trên mọi máy,** đúng như bảng dưới: thẻ số 1 hiện đầu tiên, rồi tới số 2… MC nói "thẻ số 7" là cả phòng cùng hiểu. Thứ tự đã được trộn sẵn: không theo quy luật Chuẩn/Nhiễu xen kẽ, không quá 3 thẻ cùng loại liền nhau, các thẻ cùng chủ đề (JD, cuối buổi phỏng vấn) đặt xa nhau.
 
 **Bộ thẻ mới, khó hơn bản chơi thử:**
 - **Thẻ Nhiễu nghe rất hợp lý,** có khi giống lời khuyên "chủ động" mà nhiều người tin.
@@ -108,26 +110,32 @@ Người chơi vuốt từng thẻ vào rổ **Chuẩn** (lời khuyên đúng) 
 
 | # | Thẻ | Đáp án | Giải thích ngắn (cho MC) |
 |---|---|---|---|
-| 1 | Profile một trang là đủ với sinh viên chưa có nhiều kinh nghiệm. | ✅ Chuẩn | Ngắn gọn, đúng trọng tâm thì dễ đọc hơn Profile dài. |
-| 2 | Nên liệt kê mọi phần mềm từng dùng qua để Profile trông phong phú hơn. | ❌ Nhiễu | Chỉ ghi kỹ năng liên quan đến vị trí, ghi lan man làm loãng Profile. |
+| 1 | Phỏng vấn nhóm thì nên nói thật nhiều để lấn át các ứng viên khác. | ❌ Nhiễu | Phỏng vấn nhóm đánh giá khả năng phối hợp, lắng nghe, không phải nói nhiều. |
+| 2 | Profile một trang là đủ với sinh viên chưa có nhiều kinh nghiệm. | ✅ Chuẩn | Ngắn gọn, đúng trọng tâm thì dễ đọc hơn Profile dài. |
 | 3 | Chưa đáp ứng đủ mọi yêu cầu trong JD thì chưa nên nộp hồ sơ. | ❌ Nhiễu | JD là hình mẫu lý tưởng. Đáp ứng phần lớn yêu cầu là cứ nộp. |
-| 4 | Khi không biết câu trả lời, có thể thừa nhận và nói cách mình sẽ tìm hiểu. | ✅ Chuẩn | Trung thực và chủ động tốt hơn trả lời bừa. |
-| 5 | Khi được hỏi điểm yếu, nên lấy một điểm mạnh để nói tránh, như "Em quá cầu toàn". | ❌ Nhiễu | Câu trả lời sáo rỗng, né tránh. Nên nêu điểm yếu thật và cách đang khắc phục. |
-| 6 | Nên dùng đúng các từ khóa trong JD khi mô tả kinh nghiệm của mình. | ✅ Chuẩn | Giúp nhà tuyển dụng (và phần mềm lọc hồ sơ) thấy ngay độ phù hợp. |
-| 7 | Phỏng vấn nhóm thì nên nói thật nhiều để lấn át các ứng viên khác. | ❌ Nhiễu | Phỏng vấn nhóm đánh giá khả năng phối hợp, lắng nghe, không phải nói nhiều. |
-| 8 | Trước giờ phỏng vấn online, nên thử camera, micro và đường truyền mạng. | ✅ Chuẩn | Tránh trục trặc kỹ thuật làm mất thời gian và ấn tượng ban đầu. |
-| 9 | Nộp Profile được một ngày chưa thấy phản hồi thì nên gọi điện hỏi ngay. | ❌ Nhiễu | Quá sớm, dễ gây phiền. Nên chờ khoảng 1 tuần rồi gửi email hỏi thăm. |
-| 10 | Email ứng tuyển nên có tiêu đề rõ ràng, ghi vị trí và họ tên. | ✅ Chuẩn | Nhà tuyển dụng nhận rất nhiều email, tiêu đề rõ giúp tìm và lọc nhanh. |
+| 4 | Gửi Profile dạng PNG cho nhanh, nhà tuyển dụng vẫn đọc được. | ❌ Nhiễu | Ảnh dễ mờ, không tìm kiếm hay sao chép chữ được. Nên gửi file PDF. |
+| 5 | Trước giờ phỏng vấn online, nên thử camera, micro và đường truyền mạng. | ✅ Chuẩn | Tránh trục trặc kỹ thuật làm mất thời gian và ấn tượng ban đầu. |
+| 6 | Kinh nghiệm trong Profile nên xếp từ gần nhất đến xa nhất. | ✅ Chuẩn | Nhà tuyển dụng muốn thấy việc gần đây nhất trước. |
+| 7 | Khi được hỏi điểm yếu, nên lấy một điểm mạnh để nói tránh, như "Em quá cầu toàn". | ❌ Nhiễu | Câu trả lời sáo rỗng, né tránh. Nên nêu điểm yếu thật và cách đang khắc phục. |
+| 8 | Cuối buổi phỏng vấn, có thể hỏi khi nào sẽ có kết quả. | ✅ Chuẩn | Câu hỏi bình thường, giúp mình chủ động sắp xếp. |
+| 9 | Nên liệt kê mọi phần mềm từng dùng qua để Profile trông phong phú hơn. | ❌ Nhiễu | Chỉ ghi kỹ năng liên quan đến vị trí, ghi lan man làm loãng Profile. |
+| 10 | Muốn từ chối lời mời phỏng vấn thì cứ im luôn, không cần trả lời. | ❌ Nhiễu | Nên nhắn lại lịch sự để giữ thiện cảm, biết đâu sau này ứng tuyển lại. |
 | 11 | Thực tập ở công ty nhỏ, ít tên tuổi thì không nên ghi vào Profile. | ❌ Nhiễu | Nhà tuyển dụng quan tâm bạn đã làm gì, không phải tên công ty to hay nhỏ. |
-| 12 | Cuối buổi phỏng vấn, có thể hỏi khi nào sẽ có kết quả. | ✅ Chuẩn | Câu hỏi bình thường, giúp mình chủ động sắp xếp. |
-| 13 | Thư xin việc chỉ cần lấy một mẫu trên mạng rồi đổi tên công ty. | ❌ Nhiễu | Thư mẫu chung chung, nhà tuyển dụng nhận ra ngay. Cần viết riêng cho từng vị trí. |
-| 14 | Kinh nghiệm trong Profile nên xếp từ gần nhất đến xa nhất. | ✅ Chuẩn | Nhà tuyển dụng muốn thấy việc gần đây nhất trước. |
-| 15 | Nhà tuyển dụng ít đọc phần mục tiêu nghề nghiệp nên viết qua loa cũng được. | ❌ Nhiễu | Phần nào trên Profile cũng có thể được đọc. Viết qua loa là mất điểm. |
-| 16 | Muốn từ chối lời mời phỏng vấn thì cứ im luôn, không cần trả lời. | ❌ Nhiễu | Nên nhắn lại lịch sự để giữ thiện cảm, biết đâu sau này ứng tuyển lại. |
-| 17 | Gửi Profile dạng PNG cho nhanh, nhà tuyển dụng vẫn đọc được. | ❌ Nhiễu | Ảnh dễ mờ, không tìm kiếm hay sao chép chữ được. Nên gửi file PDF. |
+| 12 | Nên dùng đúng các từ khóa trong JD khi mô tả kinh nghiệm của mình. | ✅ Chuẩn | Giúp nhà tuyển dụng (và phần mềm lọc hồ sơ) thấy ngay độ phù hợp. |
+| 13 | Trước khi gửi, nên kiểm tra link portfolio đã mở quyền cho người ngoài xem chưa. | ✅ Chuẩn | Link để riêng tư thì nhà tuyển dụng không mở được (giống lỗi số 4 ở Game 1). |
+| 14 | Nộp Profile được một ngày chưa thấy phản hồi thì nên gọi điện hỏi ngay. | ❌ Nhiễu | Quá sớm, dễ gây phiền. Nên chờ khoảng 1 tuần rồi gửi email hỏi thăm. |
+| 15 | Khi không biết câu trả lời, có thể thừa nhận và nói cách mình sẽ tìm hiểu. | ✅ Chuẩn | Trung thực và chủ động tốt hơn trả lời bừa. |
+| 16 | Thư xin việc chỉ cần lấy một mẫu trên mạng rồi đổi tên công ty. | ❌ Nhiễu | Thư mẫu chung chung, nhà tuyển dụng nhận ra ngay. Cần viết riêng cho từng vị trí. |
+| 17 | Nói mình thích mọi mảng, làm gì cũng được sẽ cho thấy sự linh hoạt. | ❌ Nhiễu | Nghe như chưa có định hướng. Nhà tuyển dụng muốn thấy bạn biết mình muốn gì. |
 | 18 | Cuối buổi phỏng vấn nên hỏi lại 1–2 câu về công việc hoặc đội nhóm. | ✅ Chuẩn | Thể hiện sự quan tâm thật sự đến vị trí. |
-| 19 | Nói mình thích mọi mảng, làm gì cũng được sẽ cho thấy sự linh hoạt. | ❌ Nhiễu | Nghe như chưa có định hướng. Nhà tuyển dụng muốn thấy bạn biết mình muốn gì. |
-| 20 | Trước khi gửi, nên kiểm tra link portfolio đã mở quyền cho người ngoài xem chưa. | ✅ Chuẩn | Link để riêng tư thì nhà tuyển dụng không mở được (giống lỗi số 4 ở Game 1). |
+| 19 | Nhà tuyển dụng ít đọc phần mục tiêu nghề nghiệp nên viết qua loa cũng được. | ❌ Nhiễu | Phần nào trên Profile cũng có thể được đọc. Viết qua loa là mất điểm. |
+| 20 | Email ứng tuyển nên có tiêu đề rõ ràng, ghi vị trí và họ tên. | ✅ Chuẩn | Nhà tuyển dụng nhận rất nhiều email, tiêu đề rõ giúp tìm và lọc nhanh. |
+
+**Dò nhanh đáp án theo thứ tự hiện trên màn hình** (C = Chuẩn, N = Nhiễu):
+
+| Thẻ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Đáp án | N | C | N | N | C | C | N | C | N | N | N | C | C | N | C | N | N | C | N | C |
 
 ---
 
@@ -226,6 +234,6 @@ Các câu của Phần 2 (chuyên môn theo khối ngành) cũng không dùng, v
 ## Cần BTC xác nhận
 
 1. **Game 1:** đồng ý cả 10 lỗi và danh sách dòng không lỗi? Có dòng nào BTC thấy còn tranh cãi không?
-2. **Game 2:** đồng ý 20 thẻ mới và đáp án? Đội kỹ thuật thấy thẻ 5 (điểm yếu "quá cầu toàn") và thẻ 9 (gọi điện hỏi sau 1 ngày) dễ bị cãi nhất, nhờ BTC xem kỹ.
+2. **Game 2:** đồng ý 20 thẻ mới và đáp án? Đội kỹ thuật thấy thẻ 7 (điểm yếu "quá cầu toàn") và thẻ 14 (gọi điện hỏi sau 1 ngày) dễ bị cãi nhất, nhờ BTC xem kỹ.
 3. **Game 3:** đồng ý chọn 5 câu trên và bỏ 3 câu gây tranh cãi? Phần tin nhắn chat viết lại có ổn không?
 4. **Phạt sai 20 giây** cho cả 3 game: BTC đồng ý?
