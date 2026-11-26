@@ -2,9 +2,9 @@ import { formatClock } from "@/lib/clock";
 import { useNow } from "@/shared/hooks/useNow";
 import { PENALTY_MS, TOTAL_ITEMS, type PlayerSession } from "../session";
 
-const STAGE_NAMES = { 1: "Soi lỗi CV", 2: "Lọc thông tin", 3: "Xử lý tình huống" } as const;
+const STAGE_NAMES = { 1: "Soi lỗi Profile", 2: "Lọc thông tin", 3: "Xử lý tình huống" } as const;
 
-/** Thanh trên cùng khi chơi: chặng, đồng hồ đếm lên, tiến độ 35 ý, số lần sai (+10s). */
+/** Thanh trên cùng khi chơi: chặng, đồng hồ đếm lên, tiến độ 35 ý, số lần sai (+20s mỗi lần). */
 export function GameHeader({ session, stage }: { session: PlayerSession; stage: 1 | 2 | 3 }) {
   useNow(500);
   const p = session.player;

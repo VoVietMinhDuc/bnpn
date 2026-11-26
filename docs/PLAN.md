@@ -30,7 +30,7 @@ Luật game: xem `docs/RULES.md`. Đề mẫu: `seed/*.json`.
 | `join_game(name, school, contact)` | Người chơi | Tạo người chơi, trả token |
 | `get_my_state(token)` | Người chơi | Khôi phục sau F5 hoặc rớt mạng: chặng, ý đã xong, khóa đến khi nào, game đã bắt đầu/kết thúc chưa |
 | `get_content(token)` | Người chơi | Đề 3 chặng, **không kèm đáp án** |
-| `submit_answer(token, item_id, choice, request_id)` | Người chơi | Chấm điểm; sai thì `wrong_count + 1` (phạt 10 giây, không khóa); chống chấm trùng; khóa dòng `for update` chỉ trên dòng của người chơi đó; đủ 35 ý thì ghi `finished_at` |
+| `submit_answer(token, item_id, choice, request_id)` | Người chơi | Chấm điểm; sai thì `wrong_count + 1` (phạt 20 giây, không khóa); chống chấm trùng; khóa dòng `for update` chỉ trên dòng của người chơi đó; đủ 35 ý thì ghi `finished_at` |
 | `start_game` / `end_game` | Host | Ghi `started_at` / `ended_at`. Sau `ended_at` mọi lần gửi đều bị từ chối |
 | `get_host_dashboard(since_event)` | Host | Số người theo từng chặng và từng trường, top 10, sự kiện mới, `server_now` |
 | `get_final_results` | Host | BXH cuối, dùng cho phần công bố 3 → 2 → 1 và xuất CSV |

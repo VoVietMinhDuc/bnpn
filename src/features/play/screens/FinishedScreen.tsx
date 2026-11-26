@@ -19,7 +19,7 @@ export function FinishedScreen({ session }: { session: PlayerSession }) {
 
       <dl className="w-full rounded-2xl border-2 border-ink bg-paper p-4 text-ink shadow-sticker">
         <Row label="Thời gian làm bài" value={raw !== null ? formatClock(raw) : "--:--"} />
-        <Row label={`Phạt (${wrong} lần sai × 10s)`} value={`+${penalty / 1000}s`} />
+        <Row label={`Phạt (${wrong} lần sai × ${PENALTY_MS / 1000}s)`} value={`+${penalty / 1000}s`} />
         <div className="mt-3 border-t-2 border-dashed border-ink/30 pt-3">
           <Row label="Tổng thời gian xếp hạng" value={raw !== null ? formatClock(raw + penalty) : "--:--"} big />
         </div>

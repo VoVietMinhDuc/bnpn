@@ -39,6 +39,9 @@ const DEVICES = [
   { name: "Laptop-1366", engine: "chromium", w: 1366, h: 768, dpr: 1, mobile: false, pages: "all" },
   { name: "LED-1920", engine: "chromium", w: 1920, h: 1080, dpr: 1, mobile: false, pages: "host" },
   { name: "LED-4K", engine: "chromium", w: 3840, h: 2160, dpr: 1, mobile: false, pages: "host" },
+  { name: "Projector-4x3-1024", engine: "chromium", w: 1024, h: 768, dpr: 1, mobile: false, pages: "host" },
+  { name: "LED-ghep-1920x800", engine: "chromium", w: 1920, h: 800, dpr: 1, mobile: false, pages: "host" },
+  { name: "LED-ghep-3840x1080", engine: "chromium", w: 3840, h: 1080, dpr: 1, mobile: false, pages: "host" },
 ];
 
 function pagesFor(kind) {
@@ -221,7 +224,8 @@ async function checkPage(browser, dev, pg, scheme = "light") {
     record(dev.name, tag, "Font thương hiệu tải được", fontsLoaded || (networkOk && setLoaded), fontStatus + (fontsLoaded ? "" : ` · mạng: ${JSON.stringify(Object.fromEntries(fontResponses))}`));
     record(dev.name, tag, "Không lỗi JavaScript", errors.length === 0, errors.slice(0, 2).join(" | "));
     if (pg.id.startsWith("host")) {
-      const expected = Math.min(56, Math.max(16, dev.w * 0.0115));
+      // index.css: clamp(12px, min(1.15vw, 2.04vh), 56px) => theo chiều chật hơn
+      const expected = Math.min(56, Math.max(12, Math.min(dev.w * 0.0115, dev.h * 0.0204)));
       record(dev.name, tag, "Chữ LED co giãn theo màn hình", Math.abs(m.rootFont - expected) < 1, `root ${m.rootFont}px, h1 ${m.h1}px`);
     }
     if (pg.led) {
@@ -236,6 +240,27 @@ async function checkPage(browser, dev, pg, scheme = "light") {
           .map((el) => `${el.tagName.toLowerCase()} "${(el.textContent || "").trim().slice(0, 24)}" bottom=${Math.round(el.getBoundingClientRect().bottom)}`),
       );
       record(dev.name, tag, "Màn LED: không nội dung nào tràn khỏi khung hình", m.scrollH <= m.clientH + 1 && overflow.length === 0, `scrollH ${m.scrollH}/${m.clientH} ${overflow.join(" | ")}`);
+    }
+    if (pg.id === "host-lobby") {
+      // Bức tường tên với 90 người (đúng giới hạn tối đa): vừa khung, người mới nhất luôn thấy được,
+      // ai bị ẩn thì phải có ô "+N người khác" báo đúng số
+      const wall = await page.evaluate(() => {
+        const el = document.querySelector('[aria-label="Người đã vào phòng"]');
+        if (!el) return null;
+        const items = [...el.querySelectorAll("[data-name]")];
+        const box = el.getBoundingClientRect();
+        const visible = items.filter((li) => li.style.display !== "none" && li.getBoundingClientRect().bottom <= box.bottom + 1);
+        const more = el.querySelector("[data-more]");
+        const hidden = more && more.style.display !== "none" ? Number((more.textContent || "").match(/\d+/)?.[0] ?? -1) : 0;
+        return { total: items.length, shown: visible.length, hidden, newest: visible.at(-1) === items.at(-1), fits: el.scrollHeight <= el.clientHeight + 1 };
+      });
+      record(
+        dev.name,
+        tag,
+        "Bức tường 90 tên: vừa khung, người mới nhất thấy được, không ai bị ẩn mà không báo",
+        !!wall && wall.total === 90 && wall.fits && wall.newest && wall.shown + wall.hidden === wall.total,
+        JSON.stringify(wall),
+      );
     }
     await page.screenshot({ path: join(OUT, `${dev.name}__${pg.id}.png`) });
   } else {

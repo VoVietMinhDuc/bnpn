@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 
 /**
  * Mascot Đo Đỏ chuyển động bằng sprite sheet (public/mascot/<pose>.webp, 3 cột × 2 hàng).
@@ -25,7 +25,6 @@ export function preloadMascots(poses: MascotPose[]) {
 }
 
 export function Mascot({ pose, label, className = "" }: { pose: MascotPose; label?: string; className?: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
   const [ready, setReady] = useState(false);
   const [visible, setVisible] = useState(true);
   const url = sheetUrl(pose);
@@ -41,8 +40,9 @@ export function Mascot({ pose, label, className = "" }: { pose: MascotPose; labe
     };
   }, [url]);
 
-  useEffect(() => {
-    const el = ref.current;
+  // Khuất màn hình => dừng animation. Ref callback (React 19) gắn / gỡ observer cùng lúc phần tử
+  // xuất hiện / biến mất. useCallback giữ hàm ổn định để không gắn lại observer mỗi lần render.
+  const watchVisibility = useCallback((el: HTMLSpanElement | null) => {
     if (!el || !("IntersectionObserver" in window)) return;
     const io = new IntersectionObserver(([e]) => e && setVisible(e.isIntersecting));
     io.observe(el);
@@ -57,7 +57,7 @@ export function Mascot({ pose, label, className = "" }: { pose: MascotPose; labe
 
   return (
     <span
-      ref={ref}
+      ref={watchVisibility}
       className={`mascot ${ready ? "is-ready" : ""} ${className}`}
       role={label ? "img" : undefined}
       aria-label={label}

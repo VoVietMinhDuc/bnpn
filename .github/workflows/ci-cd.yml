@@ -73,6 +73,8 @@ jobs:
         run: npm run test:e2e
       - name: E2E màn Host + /control
         run: npm run test:e2e:host
+      - name: E2E đề thật trên điện thoại nhỏ nhất (bố cục, spam, phạt 20s khớp DB)
+        run: npm run test:e2e:content
       - name: Test tải 120 người (giả lập mạng rớt 5%)
         run: npm run loadtest -- --players 120 --profile stress --chaos 0.05
       - name: Log PostgREST / Postgres khi lỗi
@@ -87,6 +89,7 @@ jobs:
           path: |
             loadtest/results/
             tests/e2e-fail.png
+            tests/screens-content/
           if-no-files-found: ignore
           retention-days: 14
 
@@ -234,7 +237,7 @@ jobs:
               exit 1
             fi
           done
-          for asset in /fonts/akina.woff2 /fonts/grandstander.woff2 /fonts/purenotes.woff2 /brand/logo-white.png; do
+          for asset in /fonts/akina.woff2 /fonts/grandstander.woff2 /fonts/purenotes.woff2 /brand/logo-white.png /brand/title.webp; do
             code=$(curl -s -o /dev/null -w "%{http_code}" "$URL$asset")
             echo "$asset → HTTP $code"
             if [ "$code" != "200" ]; then

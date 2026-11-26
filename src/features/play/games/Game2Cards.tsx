@@ -64,7 +64,9 @@ export function Game2Cards({ session }: { session: PlayerSession }) {
   return (
     <div className="min-h-screen-safe flex flex-col">
       <GameHeader session={session} stage={2} />
-      <main className="px-safe mx-auto flex w-full max-w-md flex-1 flex-col pt-3 pb-28">
+      {/* overflow-x-clip: thẻ trượt ra ngoài (khi vuốt / sau khi chọn) không làm trang rộng ra
+          => trên iPhone trang không bị lắc / cuộn ngang. "clip" (không phải "hidden") nên không tạo khung cuộn dọc. */}
+      <main className="px-safe mx-auto flex w-full max-w-md flex-1 flex-col overflow-x-clip pt-3 pb-28">
         <p className="mb-3 text-center">
           Thông tin này <b>Chuẩn</b> hay <b>Nhiễu</b>? ·{" "}
           <span className="rounded-lg bg-sun px-2 py-0.5 font-bold text-ink tabular-nums">

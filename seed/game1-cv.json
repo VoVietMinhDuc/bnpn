@@ -1,71 +1,77 @@
 {
-  "_note": "Game 1 – Soi lỗi CV. CV được render bằng HTML, mỗi segment là một vùng chạm. isError=true là 1 trong 10 lỗi cần tìm. Chạm vào segment isError=false hoặc vùng trống = chạm trượt (khóa 5s, +10s). Trường 'reason' chỉ dành cho BTC/MC, KHÔNG gửi xuống client.",
+  "_note": "Game 1 – Soi lỗi CV. CV được render bằng HTML, mỗi segment là một vùng chạm. isError=true là 1 trong 10 lỗi cần tìm. Chạm vào segment isError=false hoặc vùng trống = chạm trượt (+20s). Trường 'reason' chỉ dành cho BTC/MC, KHÔNG gửi xuống client. Nguyên tắc: mọi lỗi đều tự SUY LUẬN được bằng cách đọc kỹ và đối chiếu ngay trên tờ CV (gõ sai, mâu thuẫn, tính nhẩm), KHÔNG đòi kiến thức bên ngoài (thang điểm chứng chỉ, quy ước xếp loại…). Cố ý KHÔNG lặp kiểu lỗi của 2 CV offline (IT/TT). Có dòng 'mồi' trông đáng ngờ nhưng không sai (ảnh chân dung, ROAS, ngân sách, định hướng 2 năm).",
   "game": 1,
-  "title": "CV ứng tuyển Thực tập sinh Marketing",
+  "title": "Profile ứng tuyển Thực tập sinh Digital Marketing",
   "sections": [
     {
       "id": "header",
       "heading": null,
       "segments": [
-        { "id": "cv-photo", "text": "[Ảnh selfie đeo kính râm, chụp ở quán cà phê]", "isError": true, "reason": "Ảnh đại diện không chuyên nghiệp, nên dùng ảnh chân dung rõ mặt, phông trơn." },
-        { "id": "cv-name", "text": "TRẦN MINH ANH", "isError": false },
-        { "id": "cv-position", "text": "Ứng tuyển: Thực tập sinh Marketing", "isError": false },
-        { "id": "cv-email", "text": "Email: boylanhlung2k5@gmail.com", "isError": true, "reason": "Email thiếu chuyên nghiệp, nên dùng họ tên (vd: minhanh.tran@gmail.com)." },
-        { "id": "cv-phone", "text": "SĐT: 0912 345 678", "isError": false },
-        { "id": "cv-address", "text": "Địa chỉ: Quận 7, TP. Hồ Chí Minh", "isError": false },
-        { "id": "cv-personal", "text": "Cân nặng: 52kg · Tình trạng hôn nhân: Độc thân", "isError": true, "reason": "Thông tin cá nhân không liên quan đến công việc, nên bỏ." }
+        { "id": "cv-photo", "text": "[Ảnh chân dung áo sơ mi trắng, phông nền trơn]", "isError": false },
+        { "id": "cv-name", "text": "NGUYỄN HOÀNG BẢO NGỌC", "isError": false },
+        { "id": "cv-position", "text": "Ứng tuyển: Thực tập sinh Digital Maketing", "isError": true, "reason": "Gõ sai chính tả ngay tên vị trí đang ứng tuyển (Maketing thay vì Marketing)." },
+        { "id": "cv-email", "text": "Email: baongoc.nguyen@gmial.com", "isError": true, "reason": "Gõ sai tên miền email (gmial thay vì gmail): thư mời phỏng vấn sẽ không tới." },
+        { "id": "cv-phone", "text": "SĐT: 0938 214 657", "isError": false },
+        { "id": "cv-linkedin", "text": "LinkedIn: linkedin.com/in/tran-minh-thu", "isError": true, "reason": "Link LinkedIn mang tên người khác (Trần Minh Thư), không khớp tên Bảo Ngọc: dán nhầm link." },
+        { "id": "cv-portfolio", "text": "Portfolio: drive.google.com/drive/folders/1xYq… (thư mục riêng tư)", "isError": true, "reason": "Link portfolio để chế độ riêng tư: nhà tuyển dụng bấm vào không xem được." }
       ]
     },
     {
       "id": "objective",
       "heading": "MỤC TIÊU NGHỀ NGHIỆP",
       "segments": [
-        { "id": "cv-objective", "text": "Mong muốn tìm một công việc lương cao, ổn định, ít áp lực.", "isError": true, "reason": "Mục tiêu chung chung, chỉ nói điều mình muốn nhận, không nêu giá trị mang lại cho công ty." }
+        { "id": "cv-objective", "text": "Mong muốn trở thành Thực tập sinh Nhân sự, hỗ trợ tuyển dụng và đào tạo nhân viên mới.", "isError": true, "reason": "Sao chép từ Profile cũ: mục tiêu ghi vị trí Nhân sự trong khi đang ứng tuyển Digital Marketing." },
+        { "id": "cv-objective-2", "text": "Định hướng 2 năm tới: trở thành chuyên viên Performance Marketing.", "isError": false }
       ]
     },
     {
       "id": "education",
       "heading": "HỌC VẤN",
       "segments": [
-        { "id": "cv-school", "text": "Đại học Swinburne Việt Nam – Ngành Truyền thông", "isError": false },
-        { "id": "cv-edu-time", "text": "2023 – Hiện tại", "isError": false },
-        { "id": "cv-gpa", "text": "GPA: 3.2/4.0", "isError": false }
+        { "id": "cv-school", "text": "Đại học Swinburne Việt Nam – Cử nhân Kinh doanh, chuyên ngành Marketing", "isError": false },
+        { "id": "cv-edu-time", "text": "2025 – 2029", "isError": false },
+        { "id": "cv-gpa", "text": "GPA: 3.65/4.0", "isError": false }
       ]
     },
     {
       "id": "experience",
       "heading": "KINH NGHIỆM LÀM VIỆC",
       "segments": [
-        { "id": "cv-job1-title", "text": "Cộng tác viên Content – Công ty ABC Media", "isError": false },
-        { "id": "cv-job1-time", "text": "06/2024 – 03/2024", "isError": true, "reason": "Mốc thời gian vô lý: ngày kết thúc trước ngày bắt đầu." },
-        { "id": "cv-job1-desc", "text": "Làm nhiều việc khác nhau ở công ty, được mọi người quý.", "isError": true, "reason": "Mô tả mơ hồ, không có nhiệm vụ cụ thể và kết quả đo lường được." },
-        { "id": "cv-job2-title", "text": "Trưởng ban Truyền thông – CLB Sự kiện trường", "isError": false },
-        { "id": "cv-job2-time", "text": "09/2024 – Hiện tại", "isError": false },
-        { "id": "cv-job2-desc", "text": "Lên kế hoạch nội dung cho 3 sự kiện, tăng 40% lượt theo dõi fanpage sau 6 tháng.", "isError": false }
+        { "id": "cv-job1-title", "text": "Cộng tác viên Quảng cáo – Shop thời trang LUNA (Shopee Mall)", "isError": false },
+        { "id": "cv-job1-time", "text": "01/2026 – 06/2026 (8 tháng)", "isError": true, "reason": "Tính sai thời gian: từ 01/2026 đến 06/2026 chỉ là 6 tháng." },
+        { "id": "cv-job1-desc", "text": "Chạy quảng cáo Shopee & Facebook với ngân sách 15 triệu/tháng, ROAS trung bình 4,2.", "isError": false },
+        { "id": "cv-job1-result", "text": "Tối ưu trang sản phẩm: 120% khách xem trang đã bấm mua hàng.", "isError": true, "reason": "Số liệu bất khả thi: số người bấm mua không thể nhiều hơn số người xem trang (tối đa 100%)." },
+        { "id": "cv-job2-title", "text": "Trưởng ban Truyền thông – CLB Marketing trường", "isError": false },
+        { "id": "cv-job2-time", "text": "09/2025 – Hiện tại", "isError": false },
+        { "id": "cv-job2-desc", "text": "Lên kế hoạch nội dung cho 4 sự kiện lớn của CLB.", "isError": false },
+        { "id": "cv-job2-result", "text": "Phát triển fanpage CLB từ 5.000 lên 12.000 lượt theo dõi (tăng 300%).", "isError": true, "reason": "Tính sai phần trăm: từ 5.000 lên 12.000 là tăng 140%, không phải 300%." }
       ]
     },
     {
       "id": "skills",
       "heading": "KỸ NĂNG",
       "segments": [
-        { "id": "cv-skill-office", "text": "Thành thạo Microsof Ofice, Canva", "isError": true, "reason": "Sai chính tả (Microsoft Office) ngay ở phần kỹ năng." },
-        { "id": "cv-skill-english", "text": "Tiếng Anh: Thành thạo như người bản xứ (IELTS 5.0)", "isError": true, "reason": "Tự đánh giá phóng đại, mâu thuẫn với chứng chỉ." },
-        { "id": "cv-skill-soft", "text": "Làm việc nhóm, quản lý thời gian", "isError": false }
+        { "id": "cv-skill-tools", "text": "Google Analytics 4, Meta Ads Manager, Canva", "isError": false },
+        { "id": "cv-skill-excel", "text": "Excel: Pivot Table, VLOOKUP, dashboard báo cáo", "isError": false },
+        { "id": "cv-skill-english", "text": "Tiếng Anh: IELTS 6.5", "isError": false },
+        { "id": "cv-skill-soft", "text": "Kỹ năng mềm: hòa đồng, chịu khó lắm nha 😆", "isError": true, "reason": "Giọng văn nhắn tin, có emoji: Profile cần viết trang trọng (vd: Làm việc nhóm, thuyết trình)." }
       ]
     },
     {
-      "id": "hobbies",
-      "heading": "SỞ THÍCH",
+      "id": "certificates",
+      "heading": "CHỨNG CHỈ & HOẠT ĐỘNG",
       "segments": [
-        { "id": "cv-hobby-good", "text": "Đọc sách, chụp ảnh", "isError": false },
-        { "id": "cv-hobby-bad", "text": "Ngủ nướng, chơi game xuyên đêm", "isError": true, "reason": "Sở thích gây ấn tượng tiêu cực với nhà tuyển dụng." }
+        { "id": "cv-cert", "text": "Google Ads Search Certification (2026)", "isError": false },
+        { "id": "cv-license", "text": "Bằng lái xe máy A1", "isError": true, "reason": "Chứng chỉ không liên quan đến vị trí Digital Marketing, chỉ làm loãng Profile." },
+        { "id": "cv-award", "text": "Top 5 cuộc thi ý tưởng Marketing cấp trường 2025", "isError": false },
+        { "id": "cv-volunteer", "text": "Tình nguyện viên Mùa hè xanh 2025", "isError": false }
       ]
     },
     {
       "id": "reference",
       "heading": "NGƯỜI THAM CHIẾU",
       "segments": [
-        { "id": "cv-reference", "text": "Bà Nguyễn Thị Lan – Mẹ ruột – SĐT: 0909 123 456", "isError": true, "reason": "Người thân không phải người tham chiếu khách quan, nên là giảng viên hoặc quản lý cũ." }
+        { "id": "cv-reference", "text": "ThS. Lê Thu Hà – Giảng viên hướng dẫn · SĐT: 0903 456 789", "isError": false }
       ]
     }
   ]

@@ -1,6 +1,6 @@
 // Game 1 – Soi lỗi CV.
 // CV dựng bằng HTML: mỗi dòng là 1 vùng chạm. Chạm đúng lỗi → tô xanh + ✓.
-// Chạm vào dòng không có lỗi HOẶC khoảng trống trên tờ CV = chạm trượt (+10s).
+// Chạm vào dòng không có lỗi HOẶC khoảng trống trên tờ CV = chạm trượt (+20s).
 // Cuộn trang không tính là chạm (trình duyệt không phát sự kiện click khi cuộn).
 
 import { noOrphan } from "@/lib/text";
@@ -39,7 +39,7 @@ export function Game1Cv({ session }: { session: PlayerSession }) {
       <GameHeader session={session} stage={1} />
       <main className="px-safe mx-auto w-full max-w-xl flex-1 pt-3 pb-28">
         <p className="mb-3 text-center">
-          Chạm vào điểm <b>chưa chuẩn</b> trên CV ·{" "}
+          Chạm vào điểm <b>chưa chuẩn</b> trên Profile ·{" "}
           <span className="rounded-lg bg-sun px-2 py-0.5 font-bold text-ink tabular-nums">
             {found}/{cv.total} lỗi
           </span>

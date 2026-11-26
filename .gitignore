@@ -6,5 +6,6 @@ dist/
 .host-key.local
 loadtest/results/
 tests/screens/
+tests/screens-content/
 tests/e2e-fail.png
 dist-test/

@@ -139,10 +139,12 @@
   -webkit-touch-callout: none;
 }
 
-/* Màn hình LED (/host, /control gắn class này lên <html>): mọi cỡ chữ/khoảng cách tính theo rem
-   nên co giãn theo bề ngang màn hình, từ máy chiếu 1280px tới màn 4K. */
-html.led-root {
-  font-size: clamp(16px, 1.15vw, 56px);
+/* Màn hình LED (/host bọc trang trong phần tử .led-root): mọi cỡ chữ/khoảng cách tính theo rem nên
+   co giãn theo bề ngang màn hình, từ máy chiếu 1280px tới màn 4K. Dùng :has thay vì JS gắn class vào
+   <html> (màn LED chạy Chrome / Edge / Safari bản mới, đều hỗ trợ :has). */
+html:has(.led-root) {
+  /* theo chiều CHẬT hơn: 1.15vw ở màn 16:9 = 2.04vh => màn ghép dài / máy chiếu 4:3 không bị tràn */
+  font-size: clamp(12px, min(1.15vw, 2.04vh), 56px);
 }
 
 /* Rung nhẹ khi chọn sai (khích lệ, không chê bai) */

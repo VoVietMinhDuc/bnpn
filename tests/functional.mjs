@@ -220,7 +220,7 @@ r = await submit(T1, A.stage3[0].id, A.stage3[0].wrongs[0]);
 check("Chọn phương án chưa tối ưu => sai", r.status === "wrong" && r.wrong_count === 5, r);
 for (const s of A.stage3) r = await submit(T1, s.id, s.answer);
 check("Xong 5 tình huống => về đích", r.finished === true && r.stage === 4 && r.finish_ms > 0, r);
-check("Phạt = 5 lần × 10s", r.penalty_ms === 50000, r);
+check("Phạt = 5 lần × 20s", r.penalty_ms === 100000, r);
 r = await submit(T1, A.stage3[0].id, A.stage3[0].answer);
 check("Đã về đích thì không nộp nữa", r.code === "finished", r);
 
@@ -236,7 +236,7 @@ check("Theo trường đúng", d.by_school.FPT === 1 && d.by_school.Swinburne ==
 check("Theo chặng: 1 về đích, 1 ở Game 2, 1 ở Game 1", d.by_stage["4"] === 1 && d.by_stage["2"] === 1 && d.by_stage["1"] === 1, d.by_stage);
 check("Top 1 là người đã về đích", d.top[0].name === "Người Chơi A" && d.top[0].finished === true, d.top[0]);
 check("Top 2 là người làm nhiều ý hơn", d.top[1].name === "Người Chơi B", d.top[1]);
-check("rank_ms = thời gian + phạt", d.top[0].rank_ms === d.top[0].elapsed_ms + 50000, d.top[0]);
+check("rank_ms = thời gian + phạt (5 lần × 20s)", d.top[0].rank_ms === d.top[0].elapsed_ms + 100000 && d.top[0].penalty_ms === 100000, d.top[0]);
 const kinds = d.events.map((e) => e.kind + (e.stage ?? ""));
 check("Feed có các mốc sang chặng và về đích", kinds.includes("stage2") && kinds.includes("stage3") && kinds.includes("finish"), kinds);
 const lastId = d.events.at(-1).id;

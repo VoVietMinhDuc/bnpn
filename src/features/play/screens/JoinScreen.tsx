@@ -2,6 +2,7 @@ import { noOrphan } from "@/lib/text";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/shared/components/Button";
 import { Logo } from "@/shared/components/Logo";
+import { TitleWordmark } from "@/shared/components/TitleWordmark";
 import { Mascot } from "@/shared/components/Mascot";
 import { SCHOOLS, type PlayerSession } from "../session";
 
@@ -37,7 +38,9 @@ export function JoinScreen({ session }: { session: PlayerSession }) {
           <Logo className="w-40 max-w-[50vw]" />
           <Mascot pose="wave" label="Đo Đỏ vẫy tay chào" className="w-28 max-w-[30vw]" />
         </div>
-        <h1 className="font-display text-[clamp(1.75rem,8vw,2.5rem)] leading-none">ĐO ĐỎ "ĐỌ" NHÁP</h1>
+        <h1 className="leading-none">
+          <TitleWordmark className="h-auto w-72 max-w-[80vw]" />
+        </h1>
         <p className="-rotate-2 rounded-md bg-sun px-3 py-1 font-hand text-xl text-brand">{noOrphan("chấp nhận draft, dám apply!")}</p>
       </header>
 

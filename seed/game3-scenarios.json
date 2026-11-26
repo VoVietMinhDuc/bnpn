@@ -1,75 +1,75 @@
 {
-  "_note": "Game 3 – Xử lý tình huống. 5 tình huống chat, mỗi tình huống 4 phương án, client xáo thứ tự phương án. correct=true là phương án tối ưu. Trường 'correct' KHÔNG gửi xuống client.",
+  "_note": "Game 3 – Xử lý tình huống. 5 tình huống chat, mỗi tình huống 4 phương án, client xáo thứ tự phương án. correct=true là phương án tối ưu. Trường 'correct' KHÔNG gửi xuống client. Phương án lấy NGUYÊN VĂN từ ngân hàng SJT của BTC (4 phương án dài bằng nhau); phương án đúng = mức Xuất sắc (12đ/11đ). Nguồn: s1 = Phần 1 Câu 1, s2 = Phần 1 Câu 2, s3 = Phần 3 Câu 1, s4 = Phần 1 Câu 5, s5 = Phần 3 Câu 5. Cố ý KHÔNG dùng Phần 1 Câu 3, Phần 3 Câu 3 và Phần 3 Câu 4 vì đáp án dễ gây tranh cãi.",
   "game": 3,
   "scenarios": [
     {
       "id": "s1",
-      "sender": { "name": "Chị Hạnh – HR", "role": "hr" },
+      "sender": { "name": "Chị Mai – Quản lý dự án", "role": "boss" },
       "messages": [
-        "Chào em, chị là Hạnh bên nhân sự công ty XYZ.",
-        "Chị đã xem CV của em, em có thể phỏng vấn vào 9h sáng thứ Năm này không?"
+        "Em ơi, dự án liên phòng ban cho khách lớn đang căng rồi.",
+        "Hai bạn phụ trách chuyên môn cãi nhau gay gắt về phương án triển khai, họp 2 tiếng vẫn bế tắc, tiến độ chung sắp trễ. Em đang điều phối, em can thiệp thế nào?"
       ],
       "options": [
-        { "id": "s1a", "text": "Dạ em chào chị, em cảm ơn chị đã liên hệ. Em xác nhận tham gia phỏng vấn lúc 9h thứ Năm ạ. Chị cho em xin địa chỉ hoặc link phỏng vấn nhé.", "correct": true },
-        { "id": "s1b", "text": "Ok chị.", "correct": false },
-        { "id": "s1c", "text": "Thứ Năm em bận đi chơi rồi, hôm khác được không chị?", "correct": false },
-        { "id": "s1d", "text": "Dạ cho em hỏi lương bao nhiêu trước rồi em mới đi phỏng vấn ạ.", "correct": false }
+        { "id": "s1a", "text": "Hùa theo phương án của người có tiếng nói lớn nhất trong nhóm để nhanh chóng kết thúc cuộc họp, nhằm mục đích né tránh xung đột căng thẳng và không làm mất lòng bất kỳ đồng nghiệp nào.", "correct": false },
+        { "id": "s1b", "text": "Lập tức nhường lại toàn bộ quyền quyết định cuối cùng cho quản lý dự án, vì lo sợ rằng nếu bản thân tự chọn sai phương án thì sẽ phải chịu trách nhiệm bồi thường thay cho hai bạn đó.", "correct": false },
+        { "id": "s1c", "text": "Chủ động dùng quyền điều phối chọn ngay một phương án an toàn và dễ triển khai nhất để nhóm tiếp tục làm việc, nhằm mục đích cắt đứt sự bế tắc và đảm bảo không bị trễ tiến độ chung.", "correct": false },
+        { "id": "s1d", "text": "Tạm dừng cuộc họp để hạ nhiệt. Yêu cầu hai bên tóm tắt phương án thành ma trận rủi ro trong 15 phút, sau đó chốt quyết định cuối cùng dựa trên mục tiêu định hướng gốc của khách hàng.", "correct": true }
       ]
     },
     {
       "id": "s2",
-      "sender": { "name": "Anh Tuấn – Trưởng nhóm", "role": "boss" },
+      "sender": { "name": "Linh – Thành viên nhóm", "role": "boss" },
       "messages": [
-        "Em ơi, báo cáo tuần anh giao hôm thứ Hai, deadline chiều nay 5h.",
-        "Em làm tới đâu rồi?"
+        "Còn 24 tiếng nữa là nghiệm thu rồi mà phần của Khoa vẫn chưa xong.",
+        "Khoa trễ hẹn bàn giao 3 ngày, nhắn thì trả lời hời hợt, việc tồn lại còn rất nhiều. Bạn là trưởng nhóm, giờ mình xử lý sao đây?"
       ],
       "options": [
-        { "id": "s2a", "text": "Dạ em đang làm ạ.", "correct": false },
-        { "id": "s2b", "text": "Dạ em đã xong 70%, còn phần số liệu kênh TikTok. Em dự kiến gửi anh lúc 4h để anh kịp xem ạ.", "correct": true },
-        { "id": "s2c", "text": "Em quên mất, giờ em làm liền ạ.", "correct": false },
-        { "id": "s2d", "text": "Dạ việc nhiều quá, anh giao cho bạn khác được không ạ?", "correct": false }
+        { "id": "s2a", "text": "Chụp màn hình tin nhắn hời hợt gửi lên nhóm chung để bóc phốt gây áp lực, hoặc báo cáo thẳng lên quản lý yêu cầu kỷ luật bạn đó và xin lùi hạn nghiệm thu để bảo vệ bản thân.", "correct": false },
+        { "id": "s2b", "text": "Im lặng tự ôm hết phần việc còn thiếu đó và thức trắng đêm cày cho xong, vì sợ rằng việc cãi vã căng thẳng sát giờ nộp bài sẽ làm sứt mẻ tình cảm bạn bè thân thiết trong nhóm.", "correct": false },
+        { "id": "s2c", "text": "Ưu tiên cứu dự án bằng cách tự gánh vác các phần việc cốt lõi cho kịp deadline ngày mai. Sau khi nghiệm thu xong mới lập tức hẹn họp 1-1 với bạn đó để chấn chỉnh gay gắt thái độ.", "correct": false },
+        { "id": "s2d", "text": "Gọi điện trực tiếp chốt tình trạng, chia khẩn cấp các đầu việc \"cháy\" nhất cho cả nhóm cùng cứu hỏa; đồng thời báo cáo nhanh cho quản lý để chuẩn bị phương án dự phòng với phía khách hàng.", "correct": true }
       ]
     },
     {
       "id": "s3",
-      "sender": { "name": "Anh Tuấn – Trưởng nhóm", "role": "boss" },
+      "sender": { "name": "Huy – Đồng nghiệp", "role": "boss" },
       "messages": [
-        "Bài đăng em lên sáng nay bị sai giá sản phẩm, khách đang bình luận hỏi rất nhiều.",
-        "Chuyện gì vậy em?"
+        "Sếp vừa chê bản đề xuất của bạn ngay giữa cuộc họp toàn phòng: \"Tư duy ngây thơ, sách vở và xa rời thực tế\".",
+        "Bạn thức trắng đêm làm bản đó mà… Cả phòng đang nhìn bạn kìa. Bạn phản ứng sao?"
       ],
       "options": [
-        { "id": "s3a", "text": "Dạ do bên thiết kế gửi em file sai ạ.", "correct": false },
-        { "id": "s3b", "text": "Dạ lỗi nhỏ thôi anh, chắc khách không để ý đâu.", "correct": false },
-        { "id": "s3c", "text": "Dạ em xin lỗi anh, em đã không kiểm tra lại trước khi đăng. Em sửa bài ngay và trả lời các bình luận, từ giờ em sẽ đối chiếu bảng giá trước khi đăng ạ.", "correct": true },
-        { "id": "s3d", "text": "Em xóa bài luôn nha anh.", "correct": false }
+        { "id": "s3a", "text": "Lập tức giải thích ngay tại bàn họp rằng bản thân đã thức trắng đêm để làm, hy vọng sếp và mọi người ghi nhận sự nỗ lực cống hiến thay vì chỉ tập trung vào việc soi xét các điểm thiếu sót.", "correct": false },
+        { "id": "s3b", "text": "Giữ im lặng gật đầu nhận lỗi để buổi họp tiếp tục diễn ra suôn sẻ. Sau khi tan làm mới nhắn tin riêng nhờ các anh chị đồng nghiệp đi trước xem lại bản đề xuất để tìm ra lỗi sai cốt lõi.", "correct": false },
+        { "id": "s3c", "text": "Điềm tĩnh ghi nhận phản hồi của sếp trước tập thể. Xin phép sếp gạch đầu dòng nhanh những điểm thiếu thực tế nhất, sau đó đề xuất một buổi trao đổi ngắn 1-1 để định hướng lại tư duy kinh doanh.", "correct": true },
+        { "id": "s3d", "text": "Tỏ thái độ bất mãn ra mặt, gập máy tính lại và không đóng góp thêm ý kiến. Kết thúc họp liền ra ngoài nhắn tin than vãn với đồng nghiệp thân thiết về sự khắt khe và bảo thủ của người quản lý.", "correct": false }
       ]
     },
     {
       "id": "s4",
-      "sender": { "name": "Chị Hạnh – HR", "role": "hr" },
+      "sender": { "name": "Linh – Thành viên nhóm", "role": "boss" },
       "messages": [
-        "Cảm ơn em đã tham gia phỏng vấn hôm qua.",
-        "Rất tiếc lần này công ty chưa thể tiếp nhận em vào vị trí thực tập. Chúc em may mắn nhé!"
+        "Dự án thành công rồi, nhưng bạn xem bảng tổng kết nhóm trưởng gửi lên sếp chưa?",
+        "Phần đóng góp của mấy bạn hỗ trợ thầm lặng bị ghi nhẹ hều, thành tích dồn gần hết cho nhóm trưởng. Bạn tính sao?"
       ],
       "options": [
-        { "id": "s4a", "text": "Vâng.", "correct": false },
-        { "id": "s4b", "text": "Sao em trả lời tốt vậy mà vẫn bị loại ạ?", "correct": false },
-        { "id": "s4c", "text": "Công ty chị cũng không phù hợp với em lắm.", "correct": false },
-        { "id": "s4d", "text": "Dạ em cảm ơn chị đã thông báo. Nếu được, chị có thể góp ý giúp em điểm cần cải thiện không ạ? Em mong có dịp ứng tuyển lại trong tương lai.", "correct": true }
+        { "id": "s4a", "text": "Soạn ngay một email vượt cấp gửi thẳng lên Ban Giám đốc để tố cáo hành vi gian lận công trạng của nhóm trưởng, yêu cầu công ty phải đứng ra phân xử sự việc một cách minh bạch và rõ ràng.", "correct": false },
+        { "id": "s4b", "text": "Lựa chọn im lặng và chấp nhận chịu thiệt thòi vì mang tâm lý lo sợ rằng nếu lên tiếng đòi quyền lợi sẽ bị nhóm trưởng thù vặt, trù dập hoặc giao việc khó trong các dự án của công ty sau này.", "correct": false },
+        { "id": "s4c", "text": "Tìm cách nhắn tin bàn tán, than phiền liên tục với các thành viên khác trong nhóm nhằm mục đích kích động, xúi giục mọi người cùng nhau lập mưu tẩy chay nhóm trưởng ở các dự án tiếp theo của phòng ban.", "correct": false },
+        { "id": "s4d", "text": "Chủ động gửi bảng tóm tắt chi tiết khối lượng công việc thực tế cho nhóm trưởng, khéo léo đề nghị họ rà soát và cập nhật lại đúng đóng góp của từng người trước khi gửi báo cáo chốt thưởng lên sếp.", "correct": true }
       ]
     },
     {
       "id": "s5",
-      "sender": { "name": "Anh Tuấn – Trưởng nhóm", "role": "boss" },
+      "sender": { "name": "Anh Tuấn – Trưởng phòng", "role": "boss" },
       "messages": [
-        "Tuần này team cần thêm người hỗ trợ sự kiện cuối tuần.",
-        "Em có tham gia được không? Anh biết em đang có lịch thi."
+        "Kết quả đánh giá quý này của em là \"Không đạt kỳ vọng\".",
+        "Anh biết em hoàn thành 100% KPI đúng hạn, nhưng em gần như không ở lại tăng ca như mọi người. Em có ý kiến gì không?"
       ],
       "options": [
-        { "id": "s5a", "text": "Dạ được anh, em sẽ cố gắng hết sức ạ.", "correct": false },
-        { "id": "s5b", "text": "Dạ tuần này em thi cuối kỳ vào sáng thứ Bảy, em có thể hỗ trợ từ chiều thứ Bảy và cả Chủ nhật. Anh xem như vậy có ổn không ạ?", "correct": true },
-        { "id": "s5c", "text": "Em không đi được đâu anh.", "correct": false },
-        { "id": "s5d", "text": "Dạ có tính thêm lương không anh?", "correct": false }
+        { "id": "s5a", "text": "Hẹn gặp riêng sếp một buổi trao đổi thẳng thắn. Dùng bảng theo dõi hiệu suất thực tế (KPI) làm cơ sở dữ liệu để thỏa thuận lại bộ tiêu chí đánh giá nhân sự, tập trung tuyệt đối vào chất lượng sản phẩm đầu ra.", "correct": true },
+        { "id": "s5b", "text": "Chấp nhận kết quả đánh giá hiện tại để tránh cãi vã. Tuy nhiên, yêu cầu sếp vạch ra kỳ vọng rõ ràng bằng văn bản cho quý tiếp theo về việc cân bằng giữa thời gian có mặt ở văn phòng và hiệu suất.", "correct": false },
+        { "id": "s5c", "text": "Kể từ hôm sau bắt đầu thay đổi chiến thuật làm việc. Thường xuyên giả vờ ngồi nán lại văn phòng lướt mạng đến tối muộn để đối phó, nhằm làm hài lòng tiêu chí đánh giá sự cống hiến hình thức của cấp trên.", "correct": false },
+        { "id": "s5d", "text": "Cảm thấy bị chèn ép bất công. Lập tức viết đơn xin nghỉ việc ngay và đăng bài ẩn danh lên các hội nhóm mạng xã hội bóc phốt văn hóa bóc lột sức lao động, ép nhân viên làm thêm giờ vô lý của công ty.", "correct": false }
       ]
     }
   ]

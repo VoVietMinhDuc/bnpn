@@ -1,6 +1,7 @@
 import { QRCodeSVG } from "qrcode.react";
 import { Button } from "@/shared/components/Button";
 import { Logo } from "@/shared/components/Logo";
+import { TitleWordmark } from "@/shared/components/TitleWordmark";
 import { Mascot } from "@/shared/components/Mascot";
 import { noOrphan } from "@/lib/text";
 import type { HostController } from "../types";
@@ -37,12 +38,13 @@ export function LobbyView({ host, onStart }: { host: HostController; onStart: ()
 
       {/* Thông tin phòng */}
       <section className="flex min-h-0 min-w-0 flex-col gap-[1.5rem]">
+        {/* Một hàng thấp (~6rem, bằng bố cục chữ cũ) để chừa đủ chỗ cho tường tên 90 người */}
         <div className="flex items-center gap-[1.5rem]">
-          <Logo className="w-[10rem]" />
-          <div>
-            <h1 className="font-display text-[3.25rem] leading-none">ĐO ĐỎ "ĐỌ" NHÁP</h1>
-            <p className="mt-[0.5rem] inline-block -rotate-1 rounded-md bg-sun px-[0.75rem] font-hand text-[1.6rem] text-brand">{noOrphan("chấp nhận draft, dám apply!")}</p>
-          </div>
+          <Logo className="w-[10rem] shrink-0" />
+          <h1 className="shrink-0 leading-none">
+            <TitleWordmark className="h-[6rem] w-auto" />
+          </h1>
+          <p className="min-w-0 -rotate-2 rounded-md bg-sun px-[0.75rem] py-[0.25rem] font-hand text-[1.6rem] leading-tight text-brand">{noOrphan("chấp nhận draft, dám apply!")}</p>
         </div>
 
         <div className="flex items-baseline gap-[1rem]">

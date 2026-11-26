@@ -1,5 +1,5 @@
 {
-  "_note": "Câu hiển thị ngẫu nhiên. 'encourage' = khi chọn sai (+10s, KHÔNG khóa), 'praise' = khi chọn đúng. Câu khen do BTC chọn (22/11/2026); câu khích lệ là bản mẫu, BTC có thể thay. Tinh thần tích cực, không chê bai.",
+  "_note": "Câu hiển thị ngẫu nhiên. 'encourage' = khi chọn sai (+20s, KHÔNG khóa), 'praise' = khi chọn đúng. Câu khen do BTC chọn (22/11/2026); câu khích lệ là bản mẫu, BTC có thể thay. Tinh thần tích cực, không chê bai.",
   "encourage": [
     "Nháp thôi mà, sửa lại là chuẩn!",
     "Chưa trúng, thở một nhịp rồi thử lại nha!",

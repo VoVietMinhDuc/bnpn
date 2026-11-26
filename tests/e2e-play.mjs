@@ -20,6 +20,7 @@ const PORT = 5181;
 const REMOTE = process.env.E2E_BASE_URL?.replace(/\/$/, "");
 const BASE = REMOTE || `http://127.0.0.1:${PORT}`;
 const KEY = loadHostKey();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const ROOM = (await rpc("get_room_code", { p_key: KEY })).room_code ?? "";
 
 if (!REST_URL.includes("127.0.0.1") && !REST_URL.includes("localhost") && process.env.E2E_ALLOW_REMOTE_RESET !== "1") {
@@ -142,27 +143,46 @@ try {
   await page.getByText("Đã vào phòng! Chờ MC bắt đầu nhé…").waitFor({ timeout: 10000 });
   check("F5 ở phòng chờ → vẫn ở phòng chờ (không phải nhập lại)", true);
 
+  // Mascot dừng animation khi cuộn khuất màn hình, chạy lại khi hiện ra (IntersectionObserver qua ref callback)
+  {
+    await page.setViewportSize({ width: 390, height: 420 });
+    const mascot = page.locator(".mascot").first();
+    await mascot.waitFor({ timeout: 10000 });
+    const state = () => mascot.evaluate((el) => el.style.animationPlayState);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await sleep(400);
+    const atTop = await state();
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await sleep(400);
+    const scrolledAway = await state();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await sleep(400);
+    const back = await state();
+    check("Mascot: hiện → chạy, cuộn khuất → dừng, hiện lại → chạy", atTop === "running" && scrolledAway === "paused" && back === "running", `${atTop} / ${scrolledAway} / ${back}`);
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
+
   // ---- Bắt đầu ----------------------------------------------------------------
   console.log("Bắt đầu");
   await rpc("start_game", { p_key: KEY, p_countdown_sec: 4 });
   await page.getByText("Chuẩn bị…").waitFor({ timeout: 6000 });
   check("Host bấm Bắt đầu → điện thoại thấy đếm ngược (poll 2s)", true);
-  await page.getByText("Soi lỗi CV").first().waitFor({ timeout: 10000 });
+  await page.getByText("Soi lỗi Profile").first().waitFor({ timeout: 10000 });
   check("Hết đếm ngược → vào Game 1", true);
 
   // ---- Game 1 -----------------------------------------------------------------
-  console.log("Game 1 – Soi lỗi CV");
+  console.log("Game 1 – Soi lỗi Profile");
   const decoy = segs.find((s) => !s.isError);
-  await page.getByRole("button", { name: decoy.text }).click();
+  await page.getByRole("button", { name: decoy.text.replace(/^\[|\]$/g, ""), exact: true }).click(); // ảnh hiển thị không có dấu []
   await waitWrong(page, 1);
-  check("Chạm dòng không có lỗi → Sai 1 · +10s", (await page.locator("header").innerText()).includes("+10s"));
-  check("Hiện câu khích lệ kèm +10s", await page.getByRole("status").filter({ hasText: "+10s" }).isVisible());
+  check("Chạm dòng không có lỗi → Sai 1 · +20s", (await page.locator("header").innerText()).includes("+20s"));
+  check("Hiện câu khích lệ kèm +20s", await page.getByRole("status").filter({ hasText: "+20s" }).isVisible());
 
   const paper = page.locator("article");
   const box = await paper.boundingBox();
   await page.mouse.click(box.x + box.width - 6, box.y + 6); // góc trên phải: lề trống của tờ CV
   await waitWrong(page, 2);
-  check("Chạm vùng trống trên CV → Sai 2", true);
+  check("Chạm vùng trống trên Profile → Sai 2", true);
 
   let n = 0;
   for (const seg of segs.filter((s) => s.isError)) {
@@ -238,10 +258,10 @@ try {
   }
 
   // ---- Về đích ----------------------------------------------------------------
-  await page.getByText("VỀ ĐÍCH!").waitFor({ timeout: 10000 });
+  await page.getByRole("heading", { name: "VỀ ĐÍCH!", exact: true }).waitFor({ timeout: 10000 });
   check("Đủ 35 ý → màn hình VỀ ĐÍCH", true);
   const finishedText = await page.locator("main").innerText();
-  check("Hiện phạt 4 lần sai × 10s = +40s", finishedText.includes("4 lần sai") && finishedText.includes("+40s"), finishedText.slice(0, 200));
+  check("Hiện phạt 4 lần sai × 20s = +80s", finishedText.includes("4 lần sai") && finishedText.includes("+80s"), finishedText.slice(0, 200));
 
   const fin = await rpc("get_final_results", { p_key: KEY });
   const me = fin.results.find((r) => r.name === "E2E Người Chơi");
@@ -252,17 +272,17 @@ try {
   check("Tổng thời gian trên máy khớp CHÍNH XÁC với DB", shownSec === dbTotal, `máy ${shown} · DB ${dbTotal}s`);
   // Sau F5 (lấy lại từ server) vẫn phải đúng y như vậy
   await page.reload();
-  await page.getByText("VỀ ĐÍCH!").waitFor({ timeout: 10000 });
+  await page.getByRole("heading", { name: "VỀ ĐÍCH!", exact: true }).waitFor({ timeout: 10000 });
   const shownAfter = (await page.locator("main").innerText()).match(/Tổng thời gian xếp hạng\s*(\d\d:\d\d)/)?.[1];
   check("Sau F5: thời gian về đích vẫn khớp chính xác", shownAfter === shown, `trước ${shown} · sau F5 ${shownAfter}`);
 
   // ---- Host kết thúc: người chơi B chưa xong thấy HẾT GIỜ ----------------------
   console.log("Kết thúc");
   await rpc("end_game", { p_key: KEY });
-  await pageB.getByText("HẾT GIỜ!").waitFor({ timeout: 20000 });
+  await pageB.getByRole("heading", { name: "HẾT GIỜ!", exact: true }).waitFor({ timeout: 20000 });
   check("Host kết thúc → người chưa về đích thấy HẾT GIỜ (≤ 15s)", true);
   await page.reload();
-  await page.getByText("VỀ ĐÍCH!").waitFor({ timeout: 10000 });
+  await page.getByRole("heading", { name: "VỀ ĐÍCH!", exact: true }).waitFor({ timeout: 10000 });
   check("Người đã về đích vẫn thấy kết quả của mình sau khi kết thúc", true);
 
   // ---- Reset sau diễn tập: máy quay về màn hình vào phòng ----------------------

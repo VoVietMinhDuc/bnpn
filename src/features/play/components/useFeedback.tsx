@@ -1,11 +1,11 @@
 import { noOrphan } from "@/lib/text";
 // Phản hồi sau mỗi lần chọn:
 //   đúng → câu khen ngẫu nhiên (nền xanh lá)
-//   sai  → rung nhẹ + câu khích lệ ngẫu nhiên + "+10s" (nền vàng, KHÔNG dùng đỏ / chê bai)
+//   sai  → rung nhẹ + câu khích lệ ngẫu nhiên + "+20s" (nền vàng, KHÔNG dùng đỏ / chê bai)
 import { useCallback, useEffect, useRef, useState } from "react";
 import { pickRandom } from "@/lib/shuffle";
 import type { GameContent } from "@/lib/api/types";
-import type { SubmitOutcome } from "../session";
+import { PENALTY_MS, type SubmitOutcome } from "../session";
 
 interface Toast {
   id: number;
@@ -56,7 +56,7 @@ export function useFeedback(content: GameContent | null, position: "top" | "bott
       }`}
     >
       {noOrphan(toast.text)}
-      {toast.kind === "wrong" && <span className="ml-2 whitespace-nowrap rounded-lg bg-ink px-2 py-0.5 text-sm text-sun">+10s</span>}
+      {toast.kind === "wrong" && <span className="ml-2 whitespace-nowrap rounded-lg bg-ink px-2 py-0.5 text-sm text-sun">+{PENALTY_MS / 1000}s</span>}
     </div>
   ) : null;
 

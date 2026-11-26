@@ -51,5 +51,6 @@ export interface LastJoin {
 }
 
 export const TOTAL_ITEMS = 35;
-export const PENALTY_MS = 10_000;
+/** Phạt mỗi lần sai. Phải khớp private.penalty_ms() trên server (migration 008). */
+export const PENALTY_MS = 20_000;
 export const SCHOOLS = ["Greenwich", "FPT", "Swinburne"] as const;

@@ -2,11 +2,12 @@ import { formatClock } from "@/lib/clock";
 import type { LeaderRow } from "@/lib/api/types";
 import { Button } from "@/shared/components/Button";
 import { Logo } from "@/shared/components/Logo";
+import { TitleWordmark } from "@/shared/components/TitleWordmark";
 import { useNow } from "@/shared/hooks/useNow";
 import type { HostController } from "../types";
 
 const STAGES = [
-  { key: "1", label: "Game 1", sub: "Soi lỗi CV", color: "bg-sky" },
+  { key: "1", label: "Game 1", sub: "Soi lỗi Profile", color: "bg-sky" },
   { key: "2", label: "Game 2", sub: "Lọc thông tin", color: "bg-blush" },
   { key: "3", label: "Game 3", sub: "Xử lý tình huống", color: "bg-sun" },
   { key: "4", label: "Về đích", sub: "🏁", color: "bg-lime" },
@@ -23,7 +24,9 @@ export function RunningView({ host, onEnd }: { host: HostController; onEnd: () =
       <header className="flex items-center justify-between gap-[2rem]">
         <div className="flex items-center gap-[1.25rem]">
           <Logo className="w-[8rem]" />
-          <h1 className="font-display text-[2.5rem] leading-none">ĐO ĐỎ "ĐỌ" NHÁP</h1>
+          <h1 className="leading-none">
+            <TitleWordmark className="h-auto w-[12rem]" />
+          </h1>
         </div>
         <p className="whitespace-nowrap rounded-[1.25rem] border-[0.2rem] border-ink bg-paper px-[1.5rem] py-[0.25rem] font-display text-[4rem] leading-tight tabular-nums text-ink shadow-sticker [overflow-wrap:normal]" aria-label="Thời gian đã thi">
           {formatClock(host.elapsedMs())}

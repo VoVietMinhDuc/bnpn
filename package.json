@@ -19,7 +19,8 @@
     "loadtest:k6": "node scripts/k6.mjs",
     "test:devices": "vite build --outDir dist-test --emptyOutDir && node tests/devices.mjs",
     "test:e2e": "node tests/e2e-play.mjs",
-    "test:e2e:host": "node tests/e2e-host.mjs"
+    "test:e2e:host": "node tests/e2e-host.mjs",
+    "test:e2e:content": "node tests/e2e-content.mjs"
   },
   "engines": {
     "node": "22.x"

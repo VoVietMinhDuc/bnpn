@@ -4,7 +4,7 @@
 //   const v = await dialog.prompt({ title, validate, requireText: "RESET" })  // null = hủy
 // Esc / bấm ra ngoài = hủy, Enter = đồng ý (khi hợp lệ). Dùng chung cho /control (điện thoại) và /host (LED).
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
 import { Button } from "./Button";
 
 interface BaseOpts {
@@ -60,8 +60,6 @@ function DialogView({ req, close }: { req: Request; close: () => void }) {
   const isPrompt = req.kind === "prompt";
   const p = isPrompt ? req.opts : null;
   const [value, setValue] = useState(p?.defaultValue ?? "");
-  const inputRef = useRef<HTMLInputElement>(null);
-  const okRef = useRef<HTMLButtonElement>(null);
 
   const error = p ? (p.validate?.(value) ?? null) : null;
   const textOk = !p?.requireText || value.trim() === p.requireText;
@@ -80,26 +78,24 @@ function DialogView({ req, close }: { req: Request; close: () => void }) {
     close();
   };
 
-  useEffect(() => {
-    (inputRef.current ?? okRef.current)?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        cancel();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [cancel]);
-
+  // Không dùng useEffect: con trỏ đặt bằng autoFocus (ô nhập, hoặc nút xác nhận), phím Esc bắt ngay
+  // trên popup (onKeyDown). Popup có tabIndex={-1} để bấm vào chỗ trống trong popup vẫn giữ con trỏ
+  // ở trong popup => Esc luôn hoạt động.
   return (
     <div className="px-safe fixed inset-0 z-[100] flex items-center justify-center bg-ink/60 backdrop-blur-[2px]" onClick={cancel}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="dialog-title"
-        className="animate-pop w-full max-w-sm rounded-2xl border-2 border-ink bg-paper p-5 text-ink shadow-sticker"
+        tabIndex={-1}
+        className="animate-pop w-full max-w-sm rounded-2xl border-2 border-ink bg-paper p-5 text-ink shadow-sticker outline-none"
         onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            e.preventDefault();
+            cancel();
+          }
+        }}
       >
         {/* font-black: ký tự Akina không có (vd. "?") mượn Grandstander với độ đậm tương đương */}
         <h2 id="dialog-title" className="font-display text-xl font-black leading-tight">
@@ -116,7 +112,7 @@ function DialogView({ req, close }: { req: Request; close: () => void }) {
             }}
           >
             <input
-              ref={inputRef}
+              autoFocus
               value={value}
               onChange={(e) => setValue(p.transform ? p.transform(e.target.value) : e.target.value)}
               placeholder={p.placeholder}
@@ -142,7 +138,7 @@ function DialogView({ req, close }: { req: Request; close: () => void }) {
           <Button variant="paper" onClick={cancel} className="min-h-11 py-2 text-base">
             {req.opts.cancelLabel ?? "Hủy"}
           </Button>
-          <Button ref={okRef} variant="primary" onClick={ok} disabled={!canConfirm} className="min-h-11 py-2 text-base">
+          <Button autoFocus={!isPrompt} variant="primary" onClick={ok} disabled={!canConfirm} className="min-h-11 py-2 text-base">
             {req.opts.confirmLabel ?? "Đồng ý"}
           </Button>
         </div>

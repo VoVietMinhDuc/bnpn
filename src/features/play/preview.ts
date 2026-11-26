@@ -10,7 +10,7 @@ import type { PlayerSession, SubmitOutcome } from "./session";
 
 const FAKE_CONTENT: GameContent = {
   game1: {
-    title: "CV mẫu (dữ liệu xem trước)",
+    title: "Profile mẫu (dữ liệu xem trước)",
     total: 3,
     sections: [
       {

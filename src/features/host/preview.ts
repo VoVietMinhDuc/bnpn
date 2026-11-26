@@ -43,8 +43,8 @@ function rows(finishedCount: number): FinalRow[] {
       wrong_count: wrong,
       finished,
       elapsed_ms: elapsed,
-      penalty_ms: wrong * 10_000,
-      rank_ms: elapsed + wrong * 10_000,
+      penalty_ms: wrong * 20_000,
+      rank_ms: elapsed + wrong * 20_000,
     };
   });
 }
@@ -62,12 +62,12 @@ export function usePreviewHost(phase: HostPhase): HostController {
         started_at: phase === "lobby" ? null : new Date(phase === "countdown" ? Date.now() + 3400 : startedAt).toISOString(),
         ended_at: phase === "ended" ? new Date().toISOString() : null,
       },
-      total_players: phase === "lobby" ? 67 : 88,
+      total_players: phase === "lobby" ? 90 : 88,
       by_school: phase === "lobby" ? { Greenwich: 24, FPT: 28, Swinburne: 15 } : { Greenwich: 30, FPT: 33, Swinburne: 25 },
       by_stage: { "1": 21, "2": 38, "3": 19, "4": 10 },
       top: all.slice(0, 10) as LeaderRow[],
       recent_joins: NAMES.slice(0, 6).map(([name, school]) => ({ name, school })),
-      joined: fakeJoined(phase === "lobby" ? 67 : 88),
+      joined: fakeJoined(90), // đúng giới hạn tối đa: trường hợp nặng nhất cho bức tường tên
       events: [],
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps

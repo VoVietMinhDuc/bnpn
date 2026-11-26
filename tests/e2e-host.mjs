@@ -86,7 +86,52 @@ try {
   check("Hiện TÊN tất cả người đã vào", ["Host E2E Một", "Host E2E Hai", "Host E2E Ba"].every((n) => lobbyText.includes(n)), lobbyText.slice(0, 300));
   check("KHÔNG hiện số lượng theo trường", !/Greenwich|Swinburne|FPT/.test(lobbyText), lobbyText.slice(0, 300));
   const wall = host.getByRole("list", { name: "Người đã vào phòng" });
-  check("Thứ tự vào phòng: người vào trước đứng trước", (await wall.locator("li").first().innerText()) === "Host E2E Một");
+  check("Thứ tự vào phòng: người vào trước đứng trước", (await wall.locator("[data-name]").first().innerText()) === "Host E2E Một");
+
+  // Bức tường tên (90 tên giả = đúng giới hạn) tự đo lại khi màn hình ĐỔI KÍCH THƯỚC lúc đang chạy
+  // (ResizeObserver qua ref callback): màn ghép dài vẫn đủ 90; màn quá thấp thì ẩn người cũ nhất + "+N";
+  // trở lại kích thước cũ thì y như ban đầu.
+  {
+    const pv = await ctx.newPage();
+    await pv.setViewportSize({ width: 1920, height: 1080 });
+    await pv.goto(`${BASE}/host?preview=lobby`);
+    const w = pv.getByRole("list", { name: "Người đã vào phòng" });
+    await w.waitFor({ timeout: 10000 });
+    await pv.evaluate(() => document.fonts.ready);
+    await sleep(300);
+    const measure = () =>
+      w.evaluate((el) => {
+        const items = [...el.querySelectorAll("[data-name]")];
+        const vis = items.filter((li) => li.style.display !== "none");
+        const more = el.querySelector("[data-more]");
+        return {
+          font: el.style.fontSize,
+          fits: el.scrollHeight <= el.clientHeight + 1,
+          shown: vis.length,
+          hidden: more && more.style.display !== "none" ? Number((more.textContent || "").match(/\d+/)?.[0] ?? -1) : 0,
+          newest: vis.at(-1) === items.at(-1),
+        };
+      });
+    const before = await measure();
+    check("LED 1920x1080: đủ 90 tên, vừa khung, không ô +N", before.fits && before.shown === 90 && before.hidden === 0, JSON.stringify(before));
+    await pv.setViewportSize({ width: 1920, height: 800 });
+    await sleep(500);
+    const wide = await measure();
+    check("Đổi sang màn ghép dài 1920x800 → vẫn đủ 90 tên, chữ tự co", wide.fits && wide.shown === 90 && wide.font !== before.font, `${before.font} → ${wide.font}`);
+    await pv.setViewportSize({ width: 1280, height: 400 });
+    await sleep(500);
+    const low = await measure();
+    check(
+      'Màn quá thấp 1280x400 → ẩn người vào sớm nhất, hiện "+N người khác" đúng số, người mới nhất vẫn thấy',
+      low.fits && low.hidden > 0 && low.shown + low.hidden === 90 && low.newest,
+      JSON.stringify(low),
+    );
+    await pv.setViewportSize({ width: 1920, height: 1080 });
+    await sleep(500);
+    const back = await measure();
+    check("Trở lại 1920x1080 → y như ban đầu (đủ 90 tên, cùng cỡ chữ)", back.shown === 90 && back.hidden === 0 && back.font === before.font, `${before.font} / ${back.font}`);
+    await pv.close();
+  }
 
   // ---- Bắt đầu: bấm → popup xác nhận (Hủy thì không bắt đầu) ----------------------
   console.log("Bắt đầu");
@@ -118,7 +163,7 @@ try {
   await host.getByText("vừa về đích!").waitFor({ timeout: 5000 });
   check("Diễn biến hiện 'vừa về đích!' trong ≤ 5s", true);
   const runText = await host.locator("main").innerText();
-  check("Top 1 là người đã về đích, kèm phạt +10s", /1\s*\n?\s*Host E2E Một[\s\S]*\+10s/.test(runText), runText.slice(0, 300));
+  check("Top 1 là người đã về đích, kèm phạt +20s", /1\s*\n?\s*Host E2E Một[\s\S]*\+20s/.test(runText), runText.slice(0, 300));
   // LED poll mỗi giây: chờ tới khi tiến độ người chơi thứ 2 kịp cập nhật
   const shows12 = await host.getByText("12/35").waitFor({ timeout: 5000 }).then(() => true, () => false);
   check("Người chưa về đích hiện số ý (12/35)", shows12);
@@ -187,6 +232,13 @@ try {
     .waitFor({ timeout: 5000 })
     .then(() => true, () => false);
   check("Góc vận hành ⚙ hiện mã phòng cho người vận hành", codeShown);
+  await host.getByRole("button", { name: "Reset (diễn tập)…" }).click();
+  await dlg(host).getByText("Reset phòng?").waitFor({ timeout: 3000 });
+  check("Popup mở → con trỏ tự vào ô nhập (autoFocus)", await dlg(host).getByRole("textbox").evaluate((el) => el === document.activeElement));
+  await dlg(host).getByText("Reset phòng?").click(); // bấm chỗ trống trong popup (không phải nút / ô nhập)
+  await host.keyboard.press("Escape");
+  await sleep(300);
+  check("Bấm chỗ trống trong popup rồi Esc → popup đóng, KHÔNG reset", (await dlg(host).count()) === 0 && (await status()) === "ended");
   await host.getByRole("button", { name: "Reset (diễn tập)…" }).click();
   await dlg(host).getByText("Reset phòng?").waitFor({ timeout: 3000 });
   check("Popup Reset: nút Reset bị khóa khi chưa gõ RESET", await dlg(host).getByRole("button", { name: "Reset" }).isDisabled());

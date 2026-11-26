@@ -9,7 +9,6 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { config } from "@/lib/config";
 import { FullScreenMessage } from "@/shared/components/FullScreenMessage";
-import { useLedScale } from "@/shared/hooks/useLedScale";
 import { useDialog } from "@/shared/components/DialogProvider";
 import { confirmEnd, confirmReset, confirmStart } from "./confirmDialogs";
 import { HostKeyGate } from "./HostKeyGate";
@@ -24,7 +23,16 @@ import { RunningView } from "./views/RunningView";
 const PHASES: readonly HostPhase[] = ["lobby", "countdown", "running", "ended"];
 
 export default function HostPage() {
-  useLedScale();
+  // Cỡ chữ co giãn theo màn hình LED: CSS `html:has(.led-root)` (không cần useEffect gắn class vào <html>).
+  // display: contents => lớp bọc này không ảnh hưởng bố cục.
+  return (
+    <div className="led-root contents">
+      <HostContent />
+    </div>
+  );
+}
+
+function HostContent() {
   const [params] = useSearchParams();
   const preview = params.get("preview");
   if (preview && (PHASES as readonly string[]).includes(preview)) return <PreviewHost phase={preview as HostPhase} />;

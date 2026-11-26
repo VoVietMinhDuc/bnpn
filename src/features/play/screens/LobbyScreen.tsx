@@ -6,7 +6,7 @@ import { Button } from "@/shared/components/Button";
 import type { PlayerSession } from "../session";
 
 const RULES = [
-  { n: "1", title: "Soi lỗi CV", text: "Chạm vào 10 điểm chưa chuẩn trên CV." },
+  { n: "1", title: "Soi lỗi Profile", text: "Chạm vào 10 điểm chưa chuẩn trên Profile." },
   { n: "2", title: "Lọc thông tin", text: "Đưa 20 thẻ vào rổ Chuẩn hoặc Nhiễu." },
   { n: "3", title: "Xử lý tình huống", text: "Chat với HR / Sếp, chọn cách trả lời tối ưu." },
 ];
@@ -53,7 +53,7 @@ export function LobbyScreen({ session }: { session: PlayerSession }) {
           ))}
         </ol>
         <p className="mt-4 rounded-xl bg-sky/40 px-3 py-2 text-sm">
-          Chọn sai không sao, cứ sửa lại! Mỗi lần sai chỉ <b>cộng thêm 10 giây</b>. Ai làm đúng đủ 35 ý với thời gian ngắn nhất sẽ thắng.
+          Chọn sai vẫn sửa lại được, nhưng mỗi lần sai bị <b>cộng thêm 20 giây</b>, nên đọc kỹ rồi hẵng chọn! Ai làm đúng đủ 35 ý với thời gian ngắn nhất sẽ thắng.
         </p>
       </section>
 
