@@ -4,6 +4,7 @@ import { Button } from "@/shared/components/Button";
 import { Logo } from "@/shared/components/Logo";
 import { TitleWordmark } from "@/shared/components/TitleWordmark";
 import { Mascot } from "@/shared/components/Mascot";
+import { STUDY_YEARS, isStudyYear, type StudyYear } from "@/lib/studyYear";
 import { SCHOOLS, type PlayerSession } from "../session";
 
 const inputClass =
@@ -14,19 +15,21 @@ export function JoinScreen({ session }: { session: PlayerSession }) {
   const last = session.lastJoin;
   const [name, setName] = useState(last?.name ?? "");
   const [school, setSchool] = useState(last && (SCHOOLS as readonly string[]).includes(last.school) ? last.school : "");
+  const lastYear = last?.studyYear;
+  const [studyYear, setStudyYear] = useState<StudyYear | "">(isStudyYear(lastYear) ? lastYear : "");
   const [contact, setContact] = useState(last?.contact ?? "");
   const [roomCode, setRoomCode] = useState(last?.roomCode ?? "");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const ready = name.trim().length > 0 && school !== "" && contact.trim().length >= 3 && roomCode.trim().length >= 4;
+  const ready = name.trim().length > 0 && school !== "" && studyYear !== "" && contact.trim().length >= 3 && roomCode.trim().length >= 4;
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!ready || busy) return;
+    if (!ready || busy) return; // ready đã gồm studyYear !== "" (TS tự thu hẹp kiểu)
     setBusy(true);
     setError(null);
-    const err = await session.join(name, school, contact, roomCode);
+    const err = await session.join(name, school, studyYear, contact, roomCode);
     setBusy(false);
     if (err) setError(err);
   }
@@ -88,6 +91,25 @@ export function JoinScreen({ session }: { session: PlayerSession }) {
                 }`}
               >
                 {s}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className="flex flex-col gap-1.5">
+          <legend className="mb-1.5 font-bold">{noOrphan("Bạn là sinh viên năm mấy?")}</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {STUDY_YEARS.map((y) => (
+              <button
+                key={y.value}
+                type="button"
+                aria-pressed={studyYear === y.value}
+                onClick={() => setStudyYear(y.value)}
+                className={`min-h-12 rounded-xl border-2 border-ink px-1 text-[clamp(0.8rem,3.6vw,1rem)] font-bold transition-colors ${
+                  studyYear === y.value ? "bg-sun text-ink shadow-sticker" : "bg-paper text-ink/70"
+                }`}
+              >
+                {y.label}
               </button>
             ))}
           </div>

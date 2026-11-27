@@ -1,5 +1,6 @@
 // Kiểu dùng chung giữa phiên chơi thật (usePlayerSession) và phiên xem trước (usePreviewSession).
 import type { GameContent, GameInfo, PlayerState } from "@/lib/api/types";
+import type { StudyYear } from "@/lib/studyYear";
 import type { PlayPhase } from "./phase";
 
 export type FeedbackKind = "correct" | "wrong";
@@ -31,7 +32,7 @@ export interface PlayerSession {
   /** Thời gian về đích chính thức (ms) nếu đã về đích */
   finishMs: number | null;
   /** Trả về thông báo lỗi để hiện trên form, hoặc null nếu thành công */
-  join: (name: string, school: string, contact: string, roomCode: string) => Promise<string | null>;
+  join: (name: string, school: string, studyYear: StudyYear, contact: string, roomCode: string) => Promise<string | null>;
   submit: (itemId: string, choice: string) => Promise<SubmitOutcome>;
   /** Chỉ xóa vé trên máy (vd. server báo token không còn hợp lệ) */
   leave: () => void;
@@ -47,6 +48,8 @@ export interface PlayerSession {
 export interface LastJoin {
   name: string;
   school: string;
+  /** Năm học (máy cũ có thể chưa lưu) */
+  studyYear?: string;
   contact: string;
   /** Mã phòng đã nhập (máy cũ có thể chưa lưu) */
   roomCode?: string;

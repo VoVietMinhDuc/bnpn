@@ -74,12 +74,12 @@ try {
   // ---- Người chơi vào phòng -----------------------------------------------------
   console.log("Phòng chờ");
   const players = [
-    ["Host E2E Một", "FPT", "HE2E001"],
-    ["Host E2E Hai", "Greenwich", "HE2E002"],
-    ["Host E2E Ba", "Swinburne", "HE2E003"],
+    ["Host E2E Một", "FPT", "HE2E001", "4+"],
+    ["Host E2E Hai", "Greenwich", "HE2E002", "1"],
+    ["Host E2E Ba", "Swinburne", "HE2E003", "2"],
   ];
   const tokens = [];
-  for (const [n, s, c] of players) tokens.push((await rpc("join_game", { p_name: n, p_school: s, p_contact: c, p_room_code: ROOM })).token);
+  for (const [n, s, c, y] of players) tokens.push((await rpc("join_game", { p_name: n, p_school: s, p_contact: c, p_room_code: ROOM, p_study_year: y })).token);
   await host.getByText("3", { exact: true }).first().waitFor({ timeout: 5000 });
   const lobbyText = await host.locator("main").innerText();
   check("LED cập nhật 3 người trong ≤ 5s (poll 1s)", lobbyText.includes("người đã vào phòng"));
@@ -241,7 +241,8 @@ try {
   const csv = readFileSync(await dl.path(), "utf8");
   const lines = csv.replace(/^﻿/, "").split("\r\n");
   check("Tải CSV: có BOM, 1 dòng tiêu đề + 3 người", csv.startsWith("﻿") && lines.length === 4, `${lines.length} dòng`);
-  check("CSV dòng 1: Host E2E Một, đủ 35 ý, 1 lần sai, có SĐT/MSSV", /^1,Host E2E Một,FPT,HE2E001,Có,35,1,/.test(lines[1] ?? ""), lines[1]);
+  check("CSV có cột 'Năm học' ngay sau 'Trường'", (lines[0] ?? "").startsWith("Hạng,Họ tên,Trường,Năm học,SĐT/MSSV,"), lines[0]);
+  check("CSV dòng 1: Host E2E Một, Năm 4 trở lên, đủ 35 ý, 1 lần sai, có SĐT/MSSV", /^1,Host E2E Một,FPT,Năm 4 trở lên,HE2E001,Có,35,1,/.test(lines[1] ?? ""), lines[1]);
 
   await host.getByRole("button", { name: "Bảng đầy đủ" }).click();
   check("Bảng đầy đủ: đủ 3 người", (await host.locator("table tbody tr").count()) === 3);
@@ -279,6 +280,7 @@ try {
   await pp.getByPlaceholder("••••").fill(ROOM);
   await pp.getByPlaceholder("Nguyễn Văn A").fill("Tên Bậy Bạ");
   await pp.getByRole("button", { name: "FPT", exact: true }).click();
+  await pp.getByRole("button", { name: "Năm 3", exact: true }).click();
   await pp.getByPlaceholder("0912 345 678").fill("KICK777");
   await pp.getByRole("button", { name: "Vào phòng" }).click();
   await pp.getByText("Đã vào phòng! Chờ MC bắt đầu nhé…").waitFor({ timeout: 10000 });
@@ -290,6 +292,8 @@ try {
   const rows = ctl.getByRole("button", { name: /^Xóa / });
   await rows.first().waitFor({ timeout: 10000 });
   check("/control: tìm 'ten bay' (không dấu) ra đúng 1 người", (await rows.count()) === 1);
+  const ctlRow = await ctl.locator("li", { hasText: "Tên Bậy Bạ" }).innerText();
+  check("/control: dòng người chơi hiện năm học (FPT · Năm 3 · KICK777)", ctlRow.includes("FPT · Năm 3 · KICK777"), ctlRow);
   await ctl.getByRole("button", { name: "Xóa Tên Bậy Bạ" }).click();
   await ctl.getByRole("button", { name: "Hủy" }).click();
   check("Bấm Hủy → không xóa (có bước xác nhận)", (await rpc("get_host_dashboard", { p_key: KEY, p_since_event: 0 })).total_players === 1);

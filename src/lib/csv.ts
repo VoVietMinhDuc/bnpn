@@ -1,10 +1,12 @@
 // Xuất kết quả ra CSV để BTC lưu và đối chiếu khi trao giải.
 // Có BOM để Excel đọc đúng tiếng Việt; thời gian ghi tới mili-giây.
+import { studyYearLabel } from "./studyYear";
 
 export interface CsvResultRow {
   rank: number;
   name: string;
   school: string;
+  study_year?: string | null;
   contact: string;
   finished: boolean;
   correct_count: number;
@@ -32,12 +34,13 @@ function cell(v: string | number): string {
 }
 
 export function resultsToCsv(rows: readonly CsvResultRow[]): string {
-  const header = ["Hạng", "Họ tên", "Trường", "SĐT/MSSV", "Về đích", "Số ý đúng (/35)", "Số lần sai", "Thời gian làm bài", "Phạt (giây)", "Tổng thời gian xếp hạng"];
+  const header = ["Hạng", "Họ tên", "Trường", "Năm học", "SĐT/MSSV", "Về đích", "Số ý đúng (/35)", "Số lần sai", "Thời gian làm bài", "Phạt (giây)", "Tổng thời gian xếp hạng"];
   const lines = rows.map((r) =>
     [
       r.rank,
       r.name,
       r.school,
+      studyYearLabel(r.study_year),
       r.contact,
       r.finished ? "Có" : "Chưa",
       r.correct_count,

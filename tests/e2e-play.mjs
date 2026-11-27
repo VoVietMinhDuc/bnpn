@@ -57,7 +57,7 @@ for (let i = 0; !REMOTE && i < 60; i++) {
 const browser = await webkit.launch();
 const iphone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, locale: "vi-VN" };
 
-async function joinAs(ctx, name, school, contact) {
+async function joinAs(ctx, name, school, contact, year = "Năm 2") {
   const page = await ctx.newPage();
   page.on("pageerror", (e) => check(`Không lỗi JS (${name})`, false, e.message));
   await page.goto(`${BASE}/play`);
@@ -65,8 +65,17 @@ async function joinAs(ctx, name, school, contact) {
   await page.getByPlaceholder("Nguyễn Văn A").fill(name);
   await page.getByRole("button", { name: school, exact: true }).click();
   await page.getByPlaceholder("0912 345 678").fill(contact);
+  // Chưa chọn năm học => chưa vào được (bắt buộc)
+  check(`Chưa chọn năm học → nút "Vào phòng" còn khóa (${name})`, await page.getByRole("button", { name: "Vào phòng" }).isDisabled());
+  await page.getByRole("button", { name: year, exact: true }).click();
   await page.getByRole("button", { name: "Vào phòng" }).click();
   return page;
+}
+
+/** Năm học server đã lưu cho 1 SĐT/MSSV (qua list_players, cần host key) */
+async function storedYear(contact) {
+  const r = await rpc("list_players", { p_key: KEY });
+  return r.players.find((p) => p.contact === contact)?.study_year;
 }
 
 const progress = (page) => page.locator("header").getByText(/^\d+\/35$/).innerText();
@@ -95,6 +104,7 @@ try {
     await p0.getByPlaceholder("••••").fill(wrong);
     await p0.getByPlaceholder("Nguyễn Văn A").fill("Không Có Vé");
     await p0.getByRole("button", { name: "FPT", exact: true }).click();
+    await p0.getByRole("button", { name: "Năm 1", exact: true }).click();
     await p0.getByPlaceholder("0912 345 678").fill("NOVE0001");
     await p0.getByRole("button", { name: "Vào phòng" }).click();
     await p0.getByText("Mã phòng chưa đúng. Hỏi lại quầy check-in nhé.").waitFor({ timeout: 10000 });
@@ -103,9 +113,10 @@ try {
   }
 
   // Cố ý gõ SAI tên lần đầu
-  page = await joinAs(ctxA, "E2E Người Choi Sai", "FPT", "E2E0001");
+  page = await joinAs(ctxA, "E2E Người Choi Sai", "FPT", "E2E0001", "Năm 1");
   await page.getByText("Đã vào phòng! Chờ MC bắt đầu nhé…").waitFor({ timeout: 10000 });
   check("Phòng chờ hiện đủ thông tin đã nhập (tên + SĐT/MSSV) để tự kiểm tra", (await page.locator("main").innerText()).includes("E2E0001"));
+  check("Server lưu đúng năm học đã chọn (Năm 1 → '1')", (await storedYear("E2E0001")) === "1", await storedYear("E2E0001"));
 
   // Nhập sai → Thoát phòng để sửa
   await page.getByRole("button", { name: "Nhập sai thông tin? Thoát phòng để sửa" }).click();
@@ -122,11 +133,22 @@ try {
   const afterExit = await rpc("get_host_dashboard", { p_key: KEY, p_since_event: 0 });
   check("Thoát phòng → tài khoản bị xóa trên server (0 người)", afterExit.total_players === 0, afterExit.total_players);
 
-  // Sửa tên rồi vào lại
+  check(
+    "Thoát phòng → năm học cũ cũng được CHỌN SẴN",
+    (await page.getByRole("button", { name: "Năm 1", exact: true }).getAttribute("aria-pressed")) === "true",
+  );
+
+  // Sửa tên + đổi năm học (chọn nhầm năm) rồi vào lại
   await nameInput.fill("E2E Người Chơi");
+  await page.getByRole("button", { name: "Năm 4 trở lên", exact: true }).click();
+  check(
+    "Chỉ 1 năm học được chọn tại 1 thời điểm",
+    (await page.locator('fieldset:has(legend:text("năm mấy")) button[aria-pressed="true"]').count()) === 1,
+  );
   await page.getByRole("button", { name: "Vào phòng" }).click();
   await page.getByText("Đã vào phòng! Chờ MC bắt đầu nhé…").waitFor({ timeout: 10000 });
   check("Sửa tên rồi vào lại → phòng chờ với tên đúng", await page.getByRole("heading", { name: "E2E Người Chơi" }).isVisible());
+  check("Đổi năm học → server lưu năm mới ('4+')", (await storedYear("E2E0001")) === "4+", await storedYear("E2E0001"));
   const afterFix = await rpc("get_host_dashboard", { p_key: KEY, p_since_event: 0 });
   check("Chỉ có 1 tài khoản (không thành 2), tên đúng", afterFix.total_players === 1 && afterFix.joined?.[0]?.name === "E2E Người Chơi", afterFix.joined);
 

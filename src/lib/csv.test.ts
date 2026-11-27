@@ -14,6 +14,7 @@ describe("resultsToCsv", () => {
     rank: 1,
     name: "Trần Minh Anh",
     school: "FPT",
+    study_year: "4+",
     contact: "0912 345 678",
     finished: true,
     correct_count: 35,
@@ -27,8 +28,15 @@ describe("resultsToCsv", () => {
     const csv = resultsToCsv([row]);
     expect(csv.startsWith("﻿")).toBe(true);
     const [header, line] = csv.slice(1).split("\r\n");
-    expect(header?.split(",")).toHaveLength(10);
-    expect(line).toBe("1,Trần Minh Anh,FPT,0912 345 678,Có,35,2,05:00.123,20,05:20.123");
+    expect(header?.split(",")).toHaveLength(11);
+    expect(header?.split(",")[3]).toBe("Năm học");
+    expect(line).toBe("1,Trần Minh Anh,FPT,Năm 4 trở lên,0912 345 678,Có,35,2,05:00.123,20,05:20.123");
+  });
+
+  it("người vào bằng web cũ (chưa có năm học) => ô trống, không lỗi", () => {
+    const { study_year: _omit, ...old } = row;
+    expect(resultsToCsv([old]).split("\r\n")[1]).toBe("1,Trần Minh Anh,FPT,,0912 345 678,Có,35,2,05:00.123,20,05:20.123");
+    expect(resultsToCsv([{ ...row, study_year: null }]).split("\r\n")[1]).toContain("FPT,,0912");
   });
 
   it("thoát dấu phẩy / ngoặc kép và chặn công thức Excel", () => {

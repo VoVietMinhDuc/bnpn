@@ -135,6 +135,29 @@ const restored = await rpc("set_room_code", { p_key: KEY, p_code: savedRoom });
 check("Trả lại mã phòng ban đầu", restored.ok && restored.room_code === savedRoom, restored);
 
 // ---------------------------------------------------------------------------
+section("Năm học (Bạn là sinh viên năm mấy?)");
+await rpc("reset_game", { p_key: KEY, p_confirm: "RESET" });
+const yearOf = async (contact) => (await rpc("list_players", { p_key: KEY })).players.find((p) => p.contact === contact)?.study_year;
+const jy = (contact, year, extra = {}) =>
+  rpc("join_game", { p_room_code: ROOM, p_name: "Năm Học", p_school: "FPT", p_contact: contact, ...(year === undefined ? {} : { p_study_year: year }), ...extra });
+for (const y of ["1", "2", "3", "4+"]) {
+  const r = await jy(`YEAR${y}`, y);
+  check(`Chọn năm '${y}' => vào được, server lưu đúng`, r.ok && (await yearOf(`YEAR${y}`)) === y, r);
+}
+for (const bad of ["5", "0", "4", "Năm 1", "1; drop table players", "x".repeat(200)]) {
+  check(`Năm học lạ '${bad.slice(0, 20)}' => invalid_input, không tạo tài khoản`, (await jy("YEARBAD", bad)).code === "invalid_input" && (await yearOf("YEARBAD")) === undefined);
+}
+const oldWeb = await jy("YEAROLD", undefined);
+check("Web cũ (không gửi năm học) vẫn vào được, năm học = null", oldWeb.ok && (await yearOf("YEAROLD")) === null, oldWeb);
+check("Gửi năm học rỗng / null => coi như chưa có, vẫn vào được", (await jy("YEAREMPTY", "")).ok && (await jy("YEARNULL", null)).ok && (await yearOf("YEAREMPTY")) === null);
+const reYear = await jy("YEAR2", "4+");
+check("Vào lại, đổi năm học => cập nhật năm mới, cùng tài khoản", reYear.ok && reYear.resumed && (await yearOf("YEAR2")) === "4+", reYear);
+const reOld = await jy("YEAR3", undefined);
+check("Vào lại bằng web cũ (không gửi năm) => GIỮ năm học đã có", reOld.ok && reOld.resumed && (await yearOf("YEAR3")) === "3", await yearOf("YEAR3"));
+check("Năm học lạ khi vào lại => từ chối, năm cũ không đổi", (await jy("YEAR1", "9")).code === "invalid_input" && (await yearOf("YEAR1")) === "1");
+if (ROOM) check("Sai mã phòng vẫn bị chặn (kể cả có năm học)", (await jy("YEARX", "1", { p_room_code: ROOM === "0000" ? "1111" : "0000" })).code === "wrong_room_code");
+
+// ---------------------------------------------------------------------------
 section("Lobby");
 check("Reset game", (await rpc("reset_game", { p_key: KEY, p_confirm: "RESET" })).ok === true);
 
@@ -146,7 +169,7 @@ check(
   "Thiếu tên bị từ chối",
   (await rpc("join_game", { p_room_code: ROOM, p_name: "  ", p_school: "FPT", p_contact: "123456" })).code === "invalid_input",
 );
-const j2 = await rpc("join_game", { p_room_code: ROOM, p_name: "Người Chơi B", p_school: "Swinburne", p_contact: "SWS001" });
+const j2 = await rpc("join_game", { p_room_code: ROOM, p_name: "Người Chơi B", p_school: "Swinburne", p_contact: "SWS001", p_study_year: "3" });
 const j3 = await rpc("join_game", { p_room_code: ROOM, p_name: "Người Chơi C", p_school: "Greenwich", p_contact: "GW777" });
 const T1 = j1.token, T2 = j2.token, T3 = j3.token;
 
@@ -255,6 +278,11 @@ check("Sau khi kết thúc: không vào phòng được", (await rpc("join_game"
 const fr = await rpc("get_final_results", { p_key: KEY });
 check("Kết quả cuối có đủ 3 người, đúng thứ tự", fr.results.length === 3 && fr.results.map((x) => x.name).join(",") === "Người Chơi A,Người Chơi B,Người Chơi C", fr.results.map((x) => x.name));
 check("Kết quả cuối có SĐT/MSSV để BTC đối chiếu", fr.results[0].contact === "0912 345 678", fr.results[0].contact);
+check(
+  "Kết quả cuối có năm học (B = '3', A vào không gửi năm = null), vẫn đủ cột xếp hạng",
+  fr.results[1].study_year === "3" && fr.results[0].study_year === null && fr.results.every((x, i) => x.rank === i + 1 && x.player_id && "rank_ms" in x && "penalty_ms" in x),
+  fr.results.map((x) => [x.name, x.study_year]),
+);
 
 // Dọn dẹp
 await rpc("reset_game", { p_key: KEY, p_confirm: "RESET" });

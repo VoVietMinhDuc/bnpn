@@ -128,6 +128,12 @@ for (const dev of DEVICES) {
     await page.getByPlaceholder("••••").fill(ROOM);
     await page.getByPlaceholder("Nguyễn Văn A").fill(name);
     await page.getByRole("button", { name: "FPT", exact: true }).click();
+    // Nhãn dài nhất: không được tràn / bị cắt trên máy 320px
+    const longYear = page.getByRole("button", { name: "Năm 4 trở lên", exact: true });
+    await longYear.click();
+    const fits = await longYear.evaluate((b) => b.scrollWidth <= b.clientWidth && b.scrollHeight <= b.clientHeight + 1);
+    check("Nút 'Năm 4 trở lên' hiện đủ chữ, không bị cắt", fits);
+    check("Form có năm học: không tràn ngang", await noHScroll(page));
     await page.getByPlaceholder("0912 345 678").fill(`CT${dev.ctx.viewport.width}`);
     await page.getByRole("button", { name: "Vào phòng" }).click();
     await page.getByText("Đã vào phòng! Chờ MC bắt đầu nhé…").waitFor({ timeout: 10000 });

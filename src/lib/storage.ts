@@ -29,7 +29,7 @@ export const storage = {
 
 export const KEYS = {
   playerToken: "player-token",
-  /** Thông tin đã nhập lần gần nhất (JSON {name, school, contact}) – điền sẵn khi phải nhập lại */
+  /** Thông tin đã nhập lần gần nhất (JSON {name, school, studyYear, contact, roomCode}) – điền sẵn khi phải nhập lại */
   lastJoin: "last-join",
   hostKey: "host-key",
 } as const;

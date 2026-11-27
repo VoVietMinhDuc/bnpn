@@ -129,12 +129,12 @@ export function usePlayerSession(): PlayerSession {
   const finishMs = finishedAt && startedAt ? Date.parse(finishedAt) - Date.parse(startedAt) : null;
 
   const join = useCallback<PlayerSession["join"]>(
-    async (name, school, contact, roomCode) => {
+    async (name, school, studyYear, contact, roomCode) => {
       try {
-        const r = await joinGame(name.trim(), school.trim(), contact.trim(), roomCode.trim(), { onRetry: () => setReconnecting(true) });
+        const r = await joinGame(name.trim(), school.trim(), studyYear, contact.trim(), roomCode.trim(), { onRetry: () => setReconnecting(true) });
         setReconnecting(false);
         if (!r.ok) return JOIN_ERRORS[r.code] ?? "Không vào được phòng, thử lại nhé.";
-        const info: LastJoin = { name: name.trim(), school: school.trim(), contact: contact.trim(), roomCode: roomCode.trim() };
+        const info: LastJoin = { name: name.trim(), school: school.trim(), studyYear, contact: contact.trim(), roomCode: roomCode.trim() };
         storage.set(KEYS.lastJoin, JSON.stringify(info));
         setLastJoin(info);
         setNotice(null);

@@ -27,7 +27,7 @@ Luật game: xem `docs/RULES.md`. Đề mẫu: `seed/*.json`.
 ## RPC
 | RPC | Ai gọi | Việc |
 |---|---|---|
-| `join_game(name, school, contact)` | Người chơi | Tạo người chơi, trả token |
+| `join_game(name, school, contact, room_code, study_year?)` | Người chơi | Tạo người chơi, trả token. `study_year` = '1' \| '2' \| '3' \| '4+' (migration 010; bỏ trống vẫn nhận) |
 | `get_my_state(token)` | Người chơi | Khôi phục sau F5 hoặc rớt mạng: chặng, ý đã xong, khóa đến khi nào, game đã bắt đầu/kết thúc chưa |
 | `get_content(token)` | Người chơi | Đề 3 chặng, **không kèm đáp án** |
 | `submit_answer(token, item_id, choice, request_id)` | Người chơi | Chấm điểm; sai thì `wrong_count + 1` (phạt cộng dồn vào `penalty_ms`: Game 1–2 = 20 giây, Game 3 = 40 giây; không khóa); chống chấm trùng; khóa dòng `for update` chỉ trên dòng của người chơi đó; đủ 35 ý thì ghi `finished_at` |

@@ -155,6 +155,8 @@ export interface PlayerListItem {
   id: string;
   name: string;
   school: string;
+  /** '1' | '2' | '3' | '4+'; null = vào bằng web cũ. DB chưa chạy migration 010 thì undefined. */
+  study_year?: string | null;
   contact: string;
   stage: Stage;
   correct_count: number;
@@ -169,5 +171,5 @@ export type KickResult = Result<{ name: string }>;
 export type FinalResultsResult = Result<{
   server_now: string;
   game: GameInfo;
-  results: (LeaderRow & { player_id: string; contact: string })[];
+  results: (LeaderRow & { player_id: string; contact: string; study_year?: string | null })[];
 }>;

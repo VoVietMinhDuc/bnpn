@@ -5,6 +5,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { kickPlayer, listPlayers } from "@/lib/api/game";
 import type { PlayerListItem } from "@/lib/api/types";
+import { studyYearLabel } from "@/lib/studyYear";
 import { usePolling } from "@/lib/usePolling";
 import { Button } from "@/shared/components/Button";
 
@@ -106,7 +107,7 @@ export function PlayerManager({ hostKey, onUnauthorized }: { hostKey: string; on
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-bold">{p.name}</p>
                   <p className="truncate text-xs text-ink/60">
-                    {p.school} · {p.contact} · {statusOf(p)}
+                    {[p.school, studyYearLabel(p.study_year), p.contact, statusOf(p)].filter(Boolean).join(" · ")}
                   </p>
                 </div>
                 <button

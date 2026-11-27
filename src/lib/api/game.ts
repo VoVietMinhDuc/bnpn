@@ -1,5 +1,5 @@
 // Các RPC của game, có kiểu rõ ràng. Mọi lời gọi đi qua rpc() => tự gửi lại khi lỗi mạng.
-import { rpc, type RpcOptions } from "./rpc";
+import { rpc, RpcError, type RpcOptions } from "./rpc";
 import type {
   ContentResult,
   DashboardResult,
@@ -15,8 +15,17 @@ import type {
 
 // ---- Người chơi -------------------------------------------------------------
 
-export const joinGame = (name: string, school: string, contact: string, roomCode: string, o?: RpcOptions) =>
-  rpc<JoinResult>("join_game", { p_name: name, p_school: school, p_contact: contact, p_room_code: roomCode }, o);
+export async function joinGame(name: string, school: string, studyYear: string, contact: string, roomCode: string, o?: RpcOptions) {
+  const base = { p_name: name, p_school: school, p_contact: contact, p_room_code: roomCode };
+  try {
+    return await rpc<JoinResult>("join_game", { ...base, p_study_year: studyYear }, o);
+  } catch (e) {
+    // DB chưa chạy migration 010 => chưa có tham số p_study_year (PostgREST trả 404 PGRST202).
+    // Vào phòng vẫn phải chạy được: gửi lại bản không có năm học thay vì chặn cả phòng.
+    if (e instanceof RpcError && e.status === 404) return rpc<JoinResult>("join_game", base, o);
+    throw e;
+  }
+}
 
 export const getMyState = (token: string, o?: RpcOptions) =>
   rpc<MyStateResult>("get_my_state", { p_token: token }, o);

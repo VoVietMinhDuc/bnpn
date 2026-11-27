@@ -10,7 +10,9 @@ Bổ sung/ghi đè lên `resources/requirements/[BNPN] GAME.md`.
   - Đặc tả gốc ghi "bỏ mã PIN web"; quyết định mới (22/11/2026): có mã phòng.
 - **Tối đa 90 người** mỗi lượt thi. Người mới thứ 91 trở đi bị từ chối ("Phòng đã đủ 90 người").
 - Người đã vào rồi nhập lại đúng SĐT/MSSV (đổi máy, xóa trình duyệt) vẫn vào lại được, không tính thêm.
-- Thoát ra rồi mở lại trên **cùng máy** thì tự vào lại đúng tài khoản cũ, không phải nhập gì. Máy cũng nhớ tên, trường, SĐT/MSSV để điền sẵn khi phải nhập lại.
+- **Form vào phòng:** mã phòng, họ tên, trường, **năm học** ("Bạn là sinh viên năm mấy?": Năm 1 / Năm 2 / Năm 3 / Năm 4 trở lên, bắt buộc chọn), SĐT/MSSV.
+  - Năm học chỉ để BTC thống kê: hiện ở danh sách `/control` và file CSV kết quả, **không** ảnh hưởng xếp hạng, không hiện trên LED.
+- Thoát ra rồi mở lại trên **cùng máy** thì tự vào lại đúng tài khoản cũ, không phải nhập gì. Máy cũng nhớ tên, trường, năm học, SĐT/MSSV để điền sẵn khi phải nhập lại.
 - **Nhập sai thông tin:** ở phòng chờ bấm "Nhập sai thông tin? Thoát phòng để sửa" (có bước xác nhận).
   - Tài khoản bị **xóa hẳn** trên server: tên biến khỏi LED, trả lại 1 chỗ, không thành 2 tài khoản.
   - Form được điền sẵn thông tin cũ để sửa.
