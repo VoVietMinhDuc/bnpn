@@ -1,6 +1,6 @@
 # ĐO ĐỎ ĐỌ NHÁP – Nội dung 3 game (bản gửi BTC duyệt)
 
-> Cập nhật: 27/11/2026 · Bản làm khó hơn sau buổi chơi thử. **BTC đã duyệt nội dung và đáp án cả 3 game.**
+> **BTC đã duyệt nội dung và đáp án cả 3 game.**
 > Game bắt buộc chọn đúng mới đi tiếp, nên mỗi câu chỉ có **một đáp án**.
 
 ## Luật chung
@@ -8,7 +8,7 @@
 | | |
 |---|---|
 | Cấu trúc | 3 game làm lần lượt: **Soi lỗi Profile (10 lỗi) → Lọc thông tin (20 thẻ) → Xử lý tình huống (5 câu)**. Tổng 35 ý. |
-| Chọn sai | **Game 1 và Game 2: cộng 20 giây** · **Game 3: cộng 40 giây** mỗi lần sai (trước đây 10 giây cho mọi game). Không khóa, chọn lại được ngay. |
+| Chọn sai | **Game 1 và Game 2: cộng 20 giây** · **Game 3: cộng 40 giây** mỗi lần sai. Không khóa, chọn lại được ngay. |
 | Xếp hạng | Thời gian về đích + tổng phạt. Thấp hơn đứng trên. |
 | Kết thúc | Không đếm ngược. MC bấm Kết thúc khi đủ thời gian. |
 
@@ -103,10 +103,10 @@ Người chơi vuốt từng thẻ vào rổ **Chuẩn** (lời khuyên đúng) 
 
 **Thứ tự thẻ giống nhau trên mọi máy,** đúng như bảng dưới: thẻ số 1 hiện đầu tiên, rồi tới số 2… MC nói "thẻ số 7" là cả phòng cùng hiểu. Thứ tự đã được trộn sẵn: không theo quy luật Chuẩn/Nhiễu xen kẽ, không quá 3 thẻ cùng loại liền nhau, các thẻ cùng chủ đề (JD, cuối buổi phỏng vấn) đặt xa nhau.
 
-**Bộ thẻ mới, khó hơn bản chơi thử:**
+**Nguyên tắc ra đề:**
 - **Thẻ Nhiễu nghe rất hợp lý,** có khi giống lời khuyên "chủ động" mà nhiều người tin.
 - **Không dùng từ tuyệt đối** như "duy nhất" hay "kiểu gì cũng", nên không đoán được theo câu chữ.
-- **Không lặp lại** thẻ của bản chơi thử và 10 thẻ nam châm offline.
+- **Không lặp lại** 10 thẻ nam châm đã dùng ở phần offline.
 - **Số thẻ hai rổ không bằng nhau:** 9 Chuẩn và 11 Nhiễu, nên không đoán được bằng cách đếm.
 
 | # | Thẻ | Đáp án | Giải thích ngắn (cho MC) |
@@ -232,7 +232,7 @@ Các câu của Phần 2 (chuyên môn theo khối ngành) cũng không dùng, v
 
 ---
 
-## BTC đã duyệt (27/11/2026)
+## Nội dung BTC đã duyệt
 
 1. **Game 1:** đồng ý 10 lỗi và danh sách dòng không lỗi.
 2. **Game 2:** đồng ý 20 thẻ và đáp án, kể cả thẻ 7 và thẻ 14. Thứ tự thẻ cố định, giống nhau trên mọi máy.
